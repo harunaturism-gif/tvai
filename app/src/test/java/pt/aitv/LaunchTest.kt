@@ -21,7 +21,7 @@ class LaunchTest {
         ui.onNode(hasSetTextAction()).performTextInput("me indica um filme de terror")
         ui.onNodeWithContentDescription("Enviar").performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Abrir na TV").fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Bird Box",substring=true).assertIsDisplayed()
+        ui.onNodeWithText("Bird Box").assertIsDisplayed()
         ui.onNodeWithText("Abrir na TV").performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Emparelhe uma TV",substring=true).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("Emparelhe uma TV",substring=true).assertIsDisplayed()

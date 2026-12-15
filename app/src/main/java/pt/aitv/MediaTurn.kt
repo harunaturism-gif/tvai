@@ -35,7 +35,11 @@ internal class MediaTurn(
     }
 
     private suspend fun movie(preferred: String, start: Boolean): String {
-        val choices = picks.ranked(request.text,request.previous,recent)
+        val choices = picks.ranked(request.text,request.previous,recent).filter { row ->
+            val specified = request.requestedApp
+            specified == null || (row.offers.isEmpty() && specified==Streaming.NETFLIX && row.provider=="Netflix") ||
+                row.offers.any { it.app==specified }
+        }
         val choice = picks.find(preferred)
         val pick = choice?.takeIf { it in choices && (it.title != request.previous || choices.size == 1) }
             ?: choices.firstOrNull()
@@ -43,14 +47,19 @@ internal class MediaTurn(
         remember(pick.title)
         val reply = picks.describe(pick)
         return if (!start || request.noPlayback) "$reply\nPode dizer «abre esse» ou «sugere outro»."
-            else "$reply\n" + openNetflix(pick.title,false)
+            else "$reply\n" + openItem(pick)
+    }
+    private suspend fun openItem(item:LibraryItem):String {
+        val target=picks.viewing.target(item,request.requestedApp)
+            ?: return "Sem plataforma compatível incluída ou gratuita confirmada. Não iniciei uma compra."
+        if (current!=target) execute(Action("launch_app",target.label))
+        current=target
+        return execute(Action("open_content",item.title))
     }
     private suspend fun episode(ep: Episode?, start: Boolean): String {
         if (ep == null) return clarify()
         remember(ep.key)
-        val info = if (ep.series == "Naruto Shippuden" && ep.number == 80 && "asuma" in plain(request.text))
-            "A luta com Hidan começa antes. A despedida do Asuma acontece em ${ep.label}."
-            else ep.label
+        val info = ep.label
         return if (!start || request.noPlayback) "$info\nDiga «abre esse» para ver."
             else "$info\n" + openNetflix(ep.key,true)
     }
@@ -104,7 +113,7 @@ internal class MediaTurn(
             }
             a.op == "clarify_episode" -> clarify()
             request.again && Catalogue.episode(request.previous) != null -> episode(Catalogue.episode(request.previous),true)
-            request.again && (picks.find(request.previous) != null || Catalogue.film(request.previous) != null) -> openNetflix(request.previous,false)
+            request.again && picks.find(request.previous) != null -> openItem(picks.find(request.previous)!!)
             a.op == "recommend_movie" || request.wantsMovie ->
                 movie(a.arg,request.startMovie || (start == true && !request.wantsMovie))
             request.noPlayback -> "Nenhuma reprodução iniciada."

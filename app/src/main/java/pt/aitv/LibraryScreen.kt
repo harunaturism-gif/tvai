@@ -117,7 +117,7 @@ internal fun LibraryScreen(
     items: List<LibraryItem>, country: String, updatedAt: Long, synced: Boolean,
     favorites: Set<String>, onSetup: () -> Unit, onPlay: (LibraryItem) -> Unit,
     onLike: (LibraryItem) -> Unit, onHide: (LibraryItem) -> Unit,
-    onRefresh: () -> Unit, busy: Boolean, onAsk: (String) -> Unit
+    onRefresh: () -> Unit, busy: Boolean, onAsk: (String) -> Unit, onQuery:(String)->Unit={}, onSeasons:(LibraryItem)->Unit={}, onExplore:((Boolean)->Unit)?=null, hasResults:Boolean=false
 ) {
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -154,6 +154,11 @@ internal fun LibraryScreen(
                     focus.clearFocus()
                     onAsk(query.trim())
                 }
+                if(query.isBlank() && onExplore!=null) Row {
+                    TextButton(onClick={onExplore(false)},enabled=!busy){Text("Descobrir no TMDB")}
+                    if(hasResults) TextButton(onClick={onExplore(true)},enabled=!busy){Text("Ver mais")}
+                }
+                if(query.isNotBlank()) TextButton(onClick={focus.clearFocus();onQuery(query.trim());query=""},enabled=!busy) { Text("Pesquisar no TMDB") }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("Todos", "Filmes", "Séries", "Favoritos").forEachIndexed { index, label ->
@@ -203,7 +208,7 @@ internal fun LibraryScreen(
     selected?.let { id ->
         items.firstOrNull { it.id == id }?.let { entry ->
             TitleDetails(entry, country, synced, entry.id in favorites, busy, { selected = null },
-                { selected = null; onPlay(entry) }, { onLike(entry) }, { selected = null; onHide(entry) })
+                { selected=null;onSeasons(entry) }, { selected = null; onPlay(entry) }, { onLike(entry) }, { selected = null; onHide(entry) })
         }
     }
     if (credits) CatalogCredits { credits = false }
@@ -218,22 +223,22 @@ private fun AreaHeader(country: String, updatedAt: Long, synced: Boolean, busy: 
     }
     val stale = System.currentTimeMillis() - updatedAt > TimeUnit.DAYS.toMillis(1)
     Row(Modifier.fillMaxWidth().clip(cardShape)
-        .background(Brush.linearGradient(listOf(Color(0xFF2A243C), panel)))
+        .background(Brush.linearGradient(listOf(if(Palette.light) Color(0xFFE9E6FB) else Color(0xFF2A243C), panel)))
         .clickable(onClickLabel = "Configurar catálogo", onClick = onSetup)
         .padding(start = 16.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (synced) "Netflix · $country" else "Seleção local", fontSize = 17.sp,
+                Text(if (synced) "Catálogo · $country" else "Seleção local", fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold, color = ink)
                 Spacer(Modifier.width(6.dp))
                 Glyph("chevron", lilac, 16)
             }
             if (synced) {
                 Text(if (stale) "Dados antigos · $date" else "Atualizado em $date",
-                    color = if (stale) Color(0xFFFFCF8C) else soft, fontSize = 13.sp, lineHeight = 18.sp)
+                    color = if (stale) danger else soft, fontSize = 13.sp, lineHeight = 18.sp)
             } else {
-                Text("Ative o catálogo da Netflix para esta região · $countryName",
+                Text("Consulte a oferta de streaming · $countryName",
                     color = soft, fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
@@ -298,7 +303,7 @@ private fun TitleTile(entry: LibraryItem, liked: Boolean, open: () -> Unit) {
 }
 
 @Composable
-private fun CatalogArtwork(entry: LibraryItem, modifier: Modifier) {
+internal fun CatalogArtwork(entry: LibraryItem, modifier: Modifier) {
     // Keep requests within the bitmap budget even when an upstream snapshot
     // supplies TMDB's larger sizes for the same image.
     val poster = remember(entry.poster) {
@@ -380,7 +385,7 @@ private fun HeartIcon(filled: Boolean) {
 
 @Composable
 private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, liked: Boolean, busy: Boolean,
-                         dismiss: () -> Unit, play: () -> Unit, like: () -> Unit, hide: () -> Unit) {
+                         dismiss: () -> Unit, seasons:()->Unit, play: () -> Unit, like: () -> Unit, hide: () -> Unit) {
     val context = LocalContext.current
     var hiding by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -398,13 +403,15 @@ private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, l
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(entry.title, style = heroFont, fontSize = 22.sp, lineHeight = 26.sp)
                         Hint(listOf(entry.kindLabel(), entry.metadata()).filter { it.isNotBlank() }.joinToString(" · "))
-                        if (entry.rating > 0) Text("★ ${entry.score()} / 10 · TMDB", color = Color(0xFFFFDC89),
+                        if (entry.rating > 0) Text("★ ${entry.score()} / 10 · TMDB", color = if(Palette.light) Color(0xFF905100) else Color(0xFFFFDC89),
                             fontSize = 13.sp)
                     }
                 }
                 if (entry.genres.isNotEmpty())
                     Text(entry.genres.take(4).joinToString(" · "), color = lilac, fontSize = 14.sp, lineHeight = 19.sp)
                 if (entry.overview.isNotBlank()) Text(entry.overview, fontSize = 15.sp, lineHeight = 22.sp)
+                if (entry.seasons>0) OutlinedButton(onClick=seasons) { Text("Temporadas e episódios") }
+                if(synced) Hint(entry.where())
                 if (!synced) Hint("A disponibilidade nesta região ($country) ainda não foi verificada.")
                 if (trailerUrl.matches(entry.trailer)) {
                     OutlinedButton(onClick = { context.visitCatalogLink(entry.trailer) }, modifier = Modifier.fillMaxWidth()) {
@@ -413,7 +420,7 @@ private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, l
                         Text("Ver trailer no YouTube")
                     }
                 }
-                Primary(if (entry.netflixId.isBlank()) "Pesquisar na TV" else "Abrir na TV", !busy, play)
+                Primary(if (entry.netflixId.isBlank()) "Ver na TV" else "Abrir na TV", !busy, play)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = like, modifier = Modifier.weight(1f)) {
                         HeartIcon(liked)

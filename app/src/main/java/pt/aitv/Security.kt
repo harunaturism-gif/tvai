@@ -39,12 +39,12 @@ internal object Identity {
     var networks: android.net.ConnectivityManager? = null
     @Suppress("DEPRECATION")
     private fun localSocket(ip: InetAddress): Socket {
-        val cm = networks ?: return Socket()
+        val cm = networks ?: error("Wi-Fi indisponível")
         val net = cm.allNetworks.firstOrNull { n ->
             cm.getNetworkCapabilities(n)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true &&
                 cm.getLinkProperties(n)?.routes?.any { !it.isDefaultRoute && it.matches(ip) } == true
         }
-        return net?.socketFactory?.createSocket() ?: Socket()
+        return net?.socketFactory?.createSocket() ?: error("TV fora da rede Wi-Fi")
     }
     private const val ALIAS = "aitv-remote-v2"
     val pair by lazy {

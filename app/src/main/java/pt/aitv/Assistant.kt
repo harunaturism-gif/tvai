@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.*
 import org.json.*
 
 enum class Page(val label: String, val icon: String) {
+    CAST("Google Cast","tv"), TYPE("Escrever na TV","edit"), MIRROR("Espelhamento","tv"), SEASON("Episódios","library"),
+    MODEL("IA local","chat"), PREFERENCES("Preferências","gear"),
     CHAT("Conversa","chat"), REMOTE("Comando","remote"), TIMER("Temporizador","clock"),
     LIBRARY("Catálogo","library"), SETUP("Catálogo e memória","gear"),
     DEVICES("Televisões","tv"), SETTINGS("Definições","gear"), HISTORY("Histórico","history")
@@ -48,19 +50,30 @@ class Assistant(application: Application) : AndroidViewModel(application) {
     val alarm = Shutdown(application)
     private val connection = Connection()
     val state = connection.live
-    val bt = if (Build.VERSION.SDK_INT >= 28) BluetoothRemote(application) else null
-    var devices by mutableStateOf(vault.devices())
+    var devices by mutableStateOf(vault.devices().distinctBy { it.pin })
         private set
     val tv get() = devices.firstOrNull()
     var found by mutableStateOf(listOf<Tv>())
+    val available get() = availableTvs(devices,found)
     private val scanner = Discovery(application) { device ->
         viewModelScope.launch {
             found = (found.filterNot { it.host == device.host } + device).takeLast(25)
-            val current = tv
             // A name alone never establishes trust. Validate the existing public key first.
-            if (current != null && !state.value.ready && current.name == device.name && current.host != device.host && busy.isEmpty()) {
-                val moved = current.copy(host=device.host,port=device.port)
-                if (runCatching { connection.connect(moved) }.isSuccess && tv == current) remember(moved)
+            if(devices.none { it.host==device.host } && busy.isEmpty()) {
+                for(saved in devices.filter { it.name==device.name }) {
+                    if(saved==tv && state.value.ready) continue
+                    val moved=saved.copy(host=device.host,port=device.port)
+                    val verified=try {
+                        if(saved==tv) connection.connect(moved)
+                        else Session(moved).use { it.open() }
+                        true
+                    } catch(e:CancellationException){throw e} catch(_:Exception){false}
+                    if(verified && saved in devices) {
+                        val updated=devices.map { if(it==saved) moved else it }
+                        runCatching { vault.save(updated) }.onSuccess { devices=updated }
+                        break
+                    }
+                }
             }
         }
     }
@@ -112,7 +125,7 @@ class Assistant(application: Application) : AndroidViewModel(application) {
             try {
                 if (newConfig != null) {
                     withContext(Dispatchers.IO) { Library.save(context,newConfig) }
-                    if (newConfig != libraryConfig) snapshot = LibrarySnapshot(newConfig.country)
+                    if (newConfig != libraryConfig) { clearMarket(); snapshot = LibrarySnapshot(newConfig.country) }
                     libraryConfig = newConfig
                 }
                 if (!libraryConfig.valid()) {
@@ -136,6 +149,230 @@ class Assistant(application: Application) : AndroidViewModel(application) {
             } finally { refreshing = false }
         }
     }
+    internal val diagnostics=Diagnostics(context)
+    internal val cast=Casting(context)
+    internal val model=LocalModel()
+    private val market=Market(context)
+    var viewing by mutableStateOf(Viewing.read(vault.get("viewing")))
+        private set
+    var nanoEnabled by mutableStateOf(vault.get("nano")!="off")
+    var engine by mutableStateOf("Nativo")
+    var partial by mutableStateOf("")
+    var events by mutableStateOf<List<Event>>(emptyList())
+    private var resultsAt by mutableLongStateOf(0)
+    var results by mutableStateOf<List<LibraryItem>>(emptyList())
+        private set
+    private fun publish(rows:List<LibraryItem>) {
+        resultsAt=System.currentTimeMillis()
+        results=rows
+    }
+    var seasonItem by mutableStateOf<LibraryItem?>(null)
+    var seasonNumber by mutableIntStateOf(1)
+    var seasonRows by mutableStateOf<List<Event>>(emptyList())
+    var castKind by mutableStateOf("cast_photo")
+    var searching by mutableStateOf(false)
+    private var lookup:Job?=null
+    private var lastQuery=""
+    private var searchPage=1
+    val direct get()=libraryConfig.base.trimEnd('/')==Library.TMDB_BASE && libraryConfig.valid()
+    val picks get()=Picks(if(results.isEmpty()) snapshot else LibrarySnapshot(snapshot.country,resultsAt,results),taste,viewing)
+    init { if(nanoEnabled) viewModelScope.launch { model.probe() } }
+    fun enableNano(on:Boolean) {
+        nanoEnabled=on
+        runCatching { vault.put("nano",if(on) "on" else "off") }
+    }
+    fun downloadModel() { viewModelScope.launch { model.download() } }
+    fun profile(update:Viewing) {
+        viewing=update
+        runCatching { vault.put("viewing",viewing.encode()) }.onFailure { notice="Preferências ativas apenas nesta sessão." }
+    }
+    fun clearMarket() {
+        lookup?.cancel();searching=false;results=emptyList();seasonRows=emptyList()
+        viewModelScope.launch(Dispatchers.IO) { market.clearCache() }
+    }
+    fun findTitle(query:String, more:Boolean=false) {
+        if(!direct) { notice="A pesquisa por título usa um token de leitura do TMDB. Configure a fonte TMDB.";page=Page.SETUP;return }
+        if(!more) { lastQuery=query;searchPage=1 } else searchPage++
+        val q=lastQuery
+        val number=searchPage
+        fetch {
+            val rows=market.search(libraryConfig,q,viewing,q.isEmpty(),number)
+            publish((if(more) results+rows else rows).distinctBy { it.id })
+            if(rows.isEmpty()) notice="Sem resultados nesta página."
+        }
+    }
+    fun loadSeason(item:LibraryItem,n:Int=1) {
+        seasonItem=item;seasonNumber=n;page=Page.SEASON;seasonRows=emptyList()
+        fetch { seasonRows=market.season(libraryConfig,item,n) }
+    }
+    private fun fetch(block:suspend ()->Unit) {
+        lookup?.cancel()
+        lookup=viewModelScope.launch {
+            searching=true
+            val start=System.nanoTime()
+            try { withContext(Dispatchers.IO){ block() } }
+            catch(e:CancellationException){throw e}
+            catch(e:Exception) {
+                notice="Não consegui consultar o TMDB. Verifique a rede e o token."
+                diagnostics.event("catalog",start,"Local","",e)
+            } finally { if(isActive) searching=false }
+        }
+    }
+    fun pickEpisode(event:Event) {
+        val known=event.verified()
+        if(known!=null) submit("Abre "+known.key)
+        else {
+            // Search the series only after explicit user selection.
+            val item=seasonItem?.takeIf { it.title==event.show } ?: picks.find(event.show)
+            val app=item?.let {viewing.target(it)} ?: current.app
+            if(app==null) {
+                notice="Plataforma por confirmar. Abra primeiro o serviço pretendido na TV."
+                return
+            }
+            submit("Abre "+app.label+" e procura "+event.show)
+        }
+    }
+    private suspend fun directAction(a:Action):String? {
+        return when(a.op) {
+            "skip_intro","skip_recap" -> Routing.safeSkip(a.op=="skip_recap")
+            "seek" -> "Posicionamento exato indisponível pelo Remote v2. Não avancei o vídeo."
+            "next_episode" -> "Próximo episódio indisponível sem identificar o episódio atual."
+            "cast_photo","cast_video","cast_audio","type_on_tv","start_screen_mirroring","stop_screen_mirroring" -> {
+                if(a.op.startsWith("cast")) castKind=a.op
+                page=when(a.op) { "type_on_tv"->Page.TYPE; "start_screen_mirroring","stop_screen_mirroring"->Page.MIRROR; else -> Page.CAST }
+                "Abri "+page.label+". Nenhum conteúdo foi enviado."
+            }
+            "select_tv" -> {
+                val match=devices.singleOrNull { a.arg.isNotBlank() && plain(a.arg) in plain(it.name) }
+                if(match==null) {page=Page.DEVICES;"Escolha a televisão pretendida."}
+                else {
+                    withContext(Dispatchers.Main) { remember(match) }
+                    connection.connect(match)
+                    "Ligação confirmada à televisão selecionada."
+                }
+            }
+            else -> null
+        }
+    }
+    private suspend fun route(raw:String,prior:ThreadLog,app:Streaming?,cfg:Config,executor:Executor,selected:LibraryItem?):String {
+        val text=Routing.normalize(raw)
+        val q=plain(text)
+        val start=System.nanoTime()
+        engine=if(selected==null) "Nativo" else "Catálogo"
+        suspend fun step(a:Action):String {
+            currentCoroutineContext().ensureActive()
+            busy=a.label
+            val began=System.nanoTime()
+            try {
+                val result=directAction(a) ?: when(a.op) {
+                    "get_streaming_availability" -> if(direct) market.search(libraryConfig,a.arg,viewing).take(4).joinToString("\n") { it.title+" · "+it.where() }.ifBlank{"Sem resultados."}
+                        else "Configure o TMDB para consultar a região."
+                    else -> executor.run(a)
+                }
+                diagnostics.event(a.op,began,engine,result)
+                return result
+            } catch(e:Exception){ diagnostics.event(a.op,began,engine,"",e);throw e }
+        }
+        if(selected!=null) {
+            val target=viewing.target(selected) ?: return selected.where()+"\nNão há acesso incluído ou gratuito confirmado numa plataforma compatível."
+            executor.title=selected.title
+            val response=step(Action("launch_app",target.label))
+            return listOf(response,step(Action("open_content",selected.title))).distinct().joinToString("\n")
+        }
+        Routing.special(text)?.let { return step(it) }
+        val prev=picks.find(prior.title)
+        if(prev!=null && Routing.seen(text)) withContext(Dispatchers.Main) { profile(viewing.copy(seen=viewing.seen+prev.preferenceId)) }
+        val input=if (prev!=null && Routing.again(text) && !Regex("""\b(filme|serie|movie|series)\b""").containsMatchIn(q))
+            if(prev.kind=="tv") "Sugere outra série" else "Sugere outro filme" else text
+        val req=MediaRequest(input,prior.title)
+        if(req.again && prev!=null) {
+            val service=viewing.target(prev) ?: return "Sem plataforma incluída confirmada para este título."
+            executor.title=prev.title
+            return listOf(step(Action("launch_app",service.label)),step(Action("open_content",prev.title))).distinct().joinToString("\n")
+        }
+        val lookupTitle=Regex("""^(?:onde (?:posso )?(?:ver|assistir|encontrar)|onde tem|where (?:can i )?watch|pesquisa no catalogo|procura no catalogo)\s+""").find(q)
+        if(lookupTitle!=null) {
+            val keyword=text.drop(lookupTitle.value.length).trimEnd('?')
+            if(!direct) return "Selecione TMDB em Catálogo e memória para consultar a disponibilidade por país."
+            val rows=market.search(libraryConfig,keyword,viewing)
+            if(rows.isEmpty()) return "Não encontrei esse título no TMDB."
+            publish(rows)
+            executor.title=rows.first().title
+            return "JustWatch · TMDB · "+libraryConfig.country+"\n"+rows.take(4).joinToString("\n") { "**"+it.title+"** · "+it.where() }
+        }
+        val plan=Planner.plan(input,app,prior.title)
+        val scene=req.episodePrompt || Regex("""\b(cena|scene|luta|fight|diz|enfrenta)\b""").containsMatchIn(q)
+        if(scene && req.number==null && req.exact()==null && !req.resume && !req.retry && !req.again && !req.wantsMovie && plan.none { it.op in setOf("pause","play","next_episode") }) {
+            busy="A comparar episódios"
+            val loaded=seasonRows.takeIf { seasonItem?.title?.let { t-> plain(t) in q }==true }.orEmpty()
+            val local=Events.rank(input,loaded)
+            var availability=""
+            val mentioned=Catalogue.show(text) ?: local.firstOrNull()?.show?.takeIf { plain(it) in q }
+                ?: Regex("""(?i)(?:episódio de |episodio de |episode of )(.+?)(?: em que | onde | when | where )""").find(text)?.groupValues?.get(1)
+            var remote=emptyList<Event>()
+            if(direct && loaded.isEmpty() && mentioned!=null) try {
+                val item=market.search(libraryConfig,mentioned,viewing).firstOrNull {
+                    it.kind=="tv" && it.seasons>0 && (plain(it.title)==plain(mentioned) || plain(it.originalTitle)==plain(mentioned))
+                }
+                if(item!=null) {
+                    availability="\n"+item.title+" · "+item.where()+" · "+libraryConfig.country+" (JustWatch)"
+                    seasonItem=item
+                    seasonRows=emptyList()
+                    val range=req.season?.takeIf{it in 1..item.seasons}?.let {listOf(it)} ?: (1..minOf(6,item.seasons)).toList()
+                    val rows=coroutineScope { range.map { n -> async { market.season(libraryConfig,item,n) } }.awaitAll().flatten() }
+                    remote=Events.rank(input,rows)
+                    if(item.seasons>range.size) availability+="\nTemporadas TMDB consultadas · "+range.joinToString()
+                }
+            } catch(e:CancellationException){throw e} catch(e:Exception){diagnostics.event("catalog",start,engine,"",e)}
+            val hits=if(remote.isEmpty()) local else (local.take(3)+remote.take(3)).distinctBy {it.label}
+            if(hits.isNotEmpty()) {
+                val best=hits.first()
+                val link=best.verified()
+                if(link!=null && req.startEpisode && !req.noPlayback && best==Events.quoted(input)
+                    && req.requestedApp in listOf(null,Streaming.NETFLIX)) {
+                    executor.title=link.key
+                    return link.label+"\n"+step(Action("launch_app","Netflix"))+"\n"+step(Action("open_content",link.key))
+                }
+                events=hits
+                return "Encontrei estes candidatos. Escolha um episódio. Quando falta uma ligação verificada, só posso pesquisar a série.\nFonte · "+hits.map {it.source}.distinct().joinToString(" + ")+availability
+            }
+        }
+        if(req.wantsMovie && direct && !Routing.again(input)) {
+            busy="A consultar TMDB e JustWatch"
+            try {
+                val rows=market.search(libraryConfig,input,viewing,true)
+                if(rows.isNotEmpty()) publish(rows)
+            } catch(e:CancellationException){throw e}
+              catch(e:Exception){diagnostics.event("catalog",start,engine,"",e);notice="TMDB indisponível. A usar a seleção guardada."}
+        }
+        val catalog=picks
+        executor.picks=catalog
+        val simple=plan.isNotEmpty() && !req.wantsMovie && plan.none { it.op=="clarify_episode" }
+        val allowNano=!simple && nanoEnabled && model.ready
+        if(allowNano) {
+            engine="Nano"; busy="Gemini Nano"
+            if(req.wantsMovie) {
+                val ranked=catalog.ranked(input,prior.title,prior.lines).take(8)
+                val options=ranked.mapIndexed { i,it-> "$i "+it.title+" "+it.overview.take(150) }
+                val choice=model.answer("Pick one title for the request. Return only its integer index. "+text+"\n"+options.joinToString("\n")){}
+                val picked=choice.toIntOrNull()?.let { ranked.getOrNull(it) }
+                if(picked!=null) {
+                    val media=MediaTurn(req,app,prior.lines,catalog,{executor.title=it},::step)
+                    return plan.map { media.run(if(it.op=="recommend_movie") Action("recommend_movie",picked.id) else it) }.joinToString("\n")
+                }
+            } else if(plan.isEmpty()) {
+                val answer=model.answer("Answer briefly in the user's language about entertainment. No control of a TV. Never claim actions. Context: "+prior.lines.takeLast(4).joinToString { it.text.take(180) }+"\n"+text){partial=it}
+                if(answer.isNotEmpty()) return "Sem ações na TV\n"+answer
+            }
+        }
+        val use=if(simple || req.noPlayback && req.exact()!=null) Config() else cfg
+        engine=if(use.provider==Provider.LOCAL) "Nativo" else use.provider.label
+        if(plan.isEmpty() && use.provider==Provider.LOCAL && prev!=null && Regex("""\b(sobre|sinopse|fala|duracao|tempo|quanto|plot|about)\b""").containsMatchIn(q)) return catalog.describe(prev)
+        return Agent.run(use,input,app,prior.title,prior.lines,{busy=it},::step,
+            remember={executor.title=it},origin={engine=if(it=="Local") "Nativo" else it},picks=catalog,progress={partial=it})
+            .distinct().joinToString("\n")
+    }
+
     private var visible = false
     private var running: Job? = null
     private var pairJob: Job? = null
@@ -185,12 +422,13 @@ class Assistant(application: Application) : AndroidViewModel(application) {
     }
     fun openChat(index: Int = -1) {
         if (busy.isNotEmpty()) return
+        events=emptyList()
         val chosen = chats.getOrNull(index) ?: ThreadLog()
         saveChats(listOf(chosen) + chats.filterIndexed { i,t -> i != index && t.lines.isNotEmpty() })
         draft = ""
         page = Page.CHAT
     }
-    fun clearChats() { if (busy.isEmpty()) saveChats(listOf(ThreadLog())) }
+    fun clearChats() { if (busy.isEmpty()) { events=emptyList();saveChats(listOf(ThreadLog())) } }
     fun saveConfig(value: Config) {
         if (!value.valid()) { notice = "Verifique o endereço HTTPS, o modelo e a chave."; return }
         if (runCatching { vault.put("config",value.encode()) }.isFailure) {
@@ -209,6 +447,7 @@ class Assistant(application: Application) : AndroidViewModel(application) {
     fun select(device: Tv) {
         if (busy.isNotEmpty()) return
         remember(device)
+        page = Page.CHAT
         viewModelScope.launch { runCatching { connection.connect(device) }.onFailure { notice = "TV indisponível. Vou voltar a tentar." } }
     }
     fun forget(device: Tv) {
@@ -217,18 +456,6 @@ class Assistant(application: Application) : AndroidViewModel(application) {
         if (tv == device) connection.close()
         devices = devices - device
         vault.save(devices)
-    }
-    fun extra(device: Tv, code: String) {
-        viewModelScope.launch {
-            val updated = device.copy(extra=code)
-            if (code.isEmpty() && alarm.targetId() == device.pin && timer.onTv) {
-                notice = "Cancele o temporizador da TV antes de remover o código."
-                return@launch
-            }
-            if (code.isNotEmpty() && withContext(Dispatchers.IO) { Bridge.call(updated,"status") } == null) {
-                notice = "Não foi possível autenticar o complemento. Verifique o código e o serviço."
-            } else { remember(updated); notice = if (code.isEmpty()) "Código removido." else "Complemento autenticado." }
-        }
     }
     fun stopPairing() {
         pairJob?.cancel()
@@ -283,41 +510,39 @@ class Assistant(application: Application) : AndroidViewModel(application) {
         busy = "A preparar"
         val target = tv
         val cfg = config
-        val picks = Picks(snapshot,taste)
+        val start=System.nanoTime()
+        partial=""; events=emptyList()
         running = viewModelScope.launch {
             val contextApp = Streaming.entries.find { it.pkg == state.value.app } ?: prior.app
             val executor = Executor(target,connection,alarm,
                 scan = { scanner.start(); delay(2000); found.size },
-                bluetooth = { key -> Build.VERSION.SDK_INT >= 28 && bt?.connected?.value == true && bt.press(key) },
                 confirm = {
                     val request = CompletableDeferred<Boolean>()
                     decision = request; asking = true
                     try { withTimeoutOrNull(45000) { request.await() } == true } finally { asking = false }
                 },contextApp,prior.title,picks)
-            var source = ""
+
             var reply = "Execução cancelada. As ações já enviadas podem ter efeito."
             try {
                 reply = withContext(Dispatchers.IO) {
-                    if (chosen != null) {
-                        source = "Catálogo"
-                        val opening = executor.run(Action("launch_app","Netflix"))
-                        ensureActive()
-                        val result = executor.run(Action("open_content",chosen.title))
-                        listOf(opening,result).distinct().joinToString("\n")
-                    } else if (manual == null) Agent.run(cfg,text,contextApp,prior.title,prior.lines,{ busy = it },executor::run,remember={ executor.title = it },origin={source=it},picks=picks)
-                        .distinct().joinToString("\n")
-                    else executor.run(manual)
+                    if(manual==null) route(text,prior,contextApp,cfg,executor,chosen)
+                    else { engine="Wi-Fi";executor.run(manual) }
                 }
             } catch (_: CancellationException) { }
-            catch (_: Exception) { reply = "Não foi possível concluir o pedido. Verifique a ligação à TV." }
+            catch (e: Exception) {
+                diagnostics.event(manual?.op?:"turn",start,engine,"",e)
+                reply = "Falha ao executar o pedido. Verifique a ligação e as definições."
+            }
             finally {
+                diagnostics.event(manual?.op?:"turn",start,engine,reply)
+                partial=""
                 if (!visible) connection.close()
                 busy = ""
                 timer = alarm.read()
                 if (manual == null) {
                     val attempt = if (executor.sentPlayback) java.util.UUID.randomUUID().toString() else ""
                     if (attempt.isNotBlank()) updatePlayback(playback.sent(attempt))
-                    val log = ThreadLog((lines + Line(false,reply,source,attempt)).takeLast(100),executor.app,executor.title)
+                    val log = ThreadLog((lines + Line(false,reply,engine,attempt)).takeLast(100),executor.app,executor.title)
                     saveChats(listOf(log) + chats.drop(1))
                 } else {
                     if (executor.app != prior.app) saveChats(listOf(prior.copy(app=executor.app)) + chats.drop(1))
@@ -328,7 +553,10 @@ class Assistant(application: Application) : AndroidViewModel(application) {
     }
     fun action(op: String,arg: String = "") = submit("",Action(op,arg))
     override fun onCleared() {
+        cast.close();model.close();market.close()
         scanner.close(); connection.close(); runCatching { pending?.close() }
-        if (Build.VERSION.SDK_INT >= 28) bt?.close()
     }
 }
+
+internal fun availableTvs(devices: List<Tv>, found: List<Tv>) =
+    found.distinctBy { it.host }.filter { candidate -> devices.none { it.host == candidate.host } }

@@ -15,16 +15,18 @@ import java.util.Locale
 @Composable internal fun Browse(vm: Assistant) {
     val snapshot = vm.snapshot
     val taste = vm.taste
-    val picks = remember(snapshot,taste) { Picks(snapshot,taste) }
+    val picks = remember(snapshot,taste,vm.results,vm.viewing) { vm.picks }
     val titles = remember(picks) { picks.ranked("") }
     val favorites = remember(titles,taste) { titles.filter { it.preferenceId in taste.likes }.map { it.id }.toSet() }
-    LibraryScreen(titles,snapshot.country,snapshot.updatedAt,picks.synced,favorites,
+    LibraryScreen(titles,snapshot.country,picks.snapshot?.updatedAt?:0L,picks.synced,favorites,
         onSetup={ vm.page = Page.SETUP },
-        onPlay={ vm.submit("Abre «"+it.title+"» na Netflix",chosen=it) },
+        onPlay={ vm.submit("Abre «"+it.title+"» na TV",chosen=it) },
         onLike={ vm.updateTaste(taste.like(it)) },
         onHide={ vm.updateTaste(taste.hide(it)) },
         onRefresh={ vm.refreshLibrary() },
-        busy=vm.refreshing || vm.busy.isNotBlank(),
+        onExplore=if(vm.direct) { more -> vm.findTitle("",more) } else null,hasResults=vm.results.isNotEmpty(),
+        onQuery={vm.findTitle(it)},onSeasons={vm.loadSeason(it)},
+        busy=vm.refreshing || vm.searching || vm.busy.isNotBlank(),
         onAsk={ query ->
             vm.submit("Sugere um filme ou série que combine com «"+query.take(240)+"», sem abrir.")
         })
@@ -65,7 +67,7 @@ import java.util.Locale
     },token)
     SheetColumn {
         Section("Fonte do catálogo")
-        Hint("A seleção inicial funciona offline. Para consultar a oferta regional da Netflix, ligue uma fonte. A atualização é diária quando há rede.")
+        Hint("O TMDB permite pesquisar em vários serviços por país com dados do JustWatch. A seleção diária da Netflix também aceita servidor próprio.")
         Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("Local","TMDB","Servidor").forEachIndexed { index,name ->
                 FilterChip(mode == index,{

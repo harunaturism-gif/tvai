@@ -21,19 +21,20 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.*
 
-val night = Color(0xFF101016)
-val panel = Color(0xFF1C1C26)
-val edge = Color(0xFF30303D)
-val ink = Color(0xFFF6F4FD)
-val soft = Color(0xFFABAABF)
-val lilac = Color(0xFFBEAAFF)
-val mint = Color(0xFF7CDEC1)
-val danger = Color(0xFFFF838E)
-val scheme = darkColorScheme(primary=lilac, onPrimary=Color(0xFF231643), background=night,
+object Palette { var light by mutableStateOf(false) }
+val night get()=if(Palette.light) Color(0xFFFAFAFB) else Color(0xFF101016)
+val panel get()=if(Palette.light) Color(0xFFF1F1F4) else Color(0xFF1C1C26)
+val edge get()=if(Palette.light) Color(0xFFE2E2E8) else Color(0xFF30303D)
+val ink get()=if(Palette.light) Color(0xFF17171C) else Color(0xFFF6F4FD)
+val soft get()=if(Palette.light) Color(0xFF60606B) else Color(0xFFABAABF)
+val lilac get()=if(Palette.light) Color(0xFF6046BF) else Color(0xFFBEAAFF)
+val mint get()=if(Palette.light) Color(0xFF007660) else Color(0xFF7CDEC1)
+val danger get()=if(Palette.light) Color(0xFFB02835) else Color(0xFFFF838E)
+val scheme get()=if(Palette.light) lightColorScheme(primary=lilac, background=night, surface=panel,onSurface=ink,onBackground=ink,surfaceVariant=edge,onSurfaceVariant=soft) else darkColorScheme(primary=lilac, onPrimary=Color(0xFF231643), background=night,
     surface=panel,onSurface=ink,onBackground=ink,surfaceVariant=edge,onSurfaceVariant=soft,
     primaryContainer=Color(0xFF392D57),outline=Color(0xFF575565),error=danger)
 val cardShape = RoundedCornerShape(18.dp)
-val heroFont = TextStyle(fontWeight=FontWeight.Bold,letterSpacing=(-0.8).sp,color=ink)
+val heroFont get()= TextStyle(fontWeight=FontWeight.Bold,letterSpacing=(-0.8).sp,color=ink)
 
 private val artwork = mapOf(
     "library" to "M3 4H10V12H3Z M14 4H21V9H14Z M3 16H10V20H3Z M14 13H21V20H14Z",

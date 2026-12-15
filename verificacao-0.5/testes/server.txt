@@ -1,0 +1,18 @@
+test_all_details_missing_avoids_publishing (test_server.API.test_all_details_missing_avoids_publishing) ... Catalog refresh failed (BR). Previous snapshot retained.
+ok
+test_chat_cost_quota_and_auth (test_server.API.test_chat_cost_quota_and_auth) ... ok
+test_contract_country_and_mapping (test_server.API.test_contract_country_and_mapping) ... ok
+test_episode_duration_and_missing_link (test_server.API.test_episode_duration_and_missing_link) ... ok
+test_failures_preserve_snapshot_and_back_off (test_server.API.test_failures_preserve_snapshot_and_back_off) ... Catalog refresh failed (BR). Previous snapshot retained.
+Catalog refresh failed (PT). Previous snapshot retained.
+ok
+test_reject_unsafe_chat (test_server.API.test_reject_unsafe_chat) ... ok
+test_require_configuration (test_server.API.test_require_configuration) ... ok
+test_scope_and_country (test_server.API.test_scope_and_country) ... ok
+test_single_refresh_and_persistent_cache (test_server.API.test_single_refresh_and_persistent_cache) ... ok
+test_warmup_and_daily_refresh (test_server.API.test_warmup_and_daily_refresh) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.078s
+
+OK

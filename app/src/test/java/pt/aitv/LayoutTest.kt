@@ -46,7 +46,51 @@ class LayoutTest {
         ui.onNodeWithText("Outro filme").assertIsDisplayed()
         capture("movie")
     }
+    @Test fun localConversationAndUnavailableSkip() {
+        fun ask(input:String) {
+            ui.runOnIdle { vm.submit(input) }
+            ui.waitUntil(20000) { ui.onAllNodesWithContentDescription("Parar").fetchSemanticsNodes().isEmpty() && vm.busy.isEmpty() }
+        }
+        ask("Recomenda-me uma série.")
+        val first=ui.runOnIdle {vm.current.title}
+        Assert.assertTrue(first.isNotBlank())
+        ask("Já vi essa.")
+        ui.runOnIdle {
+            Assert.assertNotEquals(first,vm.current.title)
+            Assert.assertTrue(vm.viewing.seen.isNotEmpty())
+            vm.config=pt.aitv.Config(Provider.OPENAI)
+        }
+        ask("Pular introdução.")
+        ui.runOnIdle {
+            Assert.assertEquals("Nativo",vm.engine)
+            Assert.assertTrue(vm.current.lines.last().text.contains("Não consigo detetar"))
+        }
+        ask("Desliga a TV.")
+        ui.runOnIdle {
+            Assert.assertEquals("Nativo",vm.engine)
+            Assert.assertTrue(vm.current.lines.last().text.contains("Emparelhe"))
+        }
+    }
+    @Test fun episodeCandidates() {
+        ui.runOnIdle { vm.submit("Abre o episódio em que Naruto regressa para enfrentar Pain") }
+        ui.waitUntil(20000) { ui.onAllNodesWithContentDescription("Parar").fetchSemanticsNodes().isEmpty() && vm.busy.isEmpty() }
+        ui.runOnIdle { Assert.assertTrue(vm.events.any { it.absolute==163 }) }
+        ui.onNodeWithText("Escolha um episódio",substring=true).assertExists()
+        capture("episodes")
+    }
+    @Test fun toolsAndModels() {
+        ui.runOnIdle { vm.page=Page.TYPE }
+        ui.onNodeWithText("Enviar texto").assertIsNotEnabled()
+        capture("keyboard")
+        ui.runOnIdle { vm.page=Page.MODEL }
+        ui.onNodeWithText("Motor nativo • ativo").assertIsDisplayed()
+        capture("local")
+        ui.runOnIdle { vm.page=Page.PREFERENCES }
+        ui.onNodeWithText("Serviços subscritos").assertIsDisplayed()
+        capture("preferences")
+    }
     @Test fun catalogFlow() {
+        ui.onNodeWithContentDescription("Menu").performClick()
         ui.onNodeWithText("Catálogo").performClick()
         ui.onNodeWithText("Seleção local").assertIsDisplayed()
         capture("catalog")
@@ -60,6 +104,7 @@ class LayoutTest {
     }
 
     @Test fun catalogSetup() {
+        ui.onNodeWithContentDescription("Menu").performClick()
         ui.onNodeWithText("Catálogo").performClick()
         ui.onNodeWithContentDescription("Configurar catálogo").performClick()
         ui.onNodeWithText("TMDB").performClick()
@@ -80,21 +125,29 @@ class LayoutTest {
         ui.runOnIdle { Assert.assertEquals(0,vm.playback.rate); Assert.assertEquals(1,vm.playback.total) }
     }
 
+    @Test @Config(qualifiers="w390dp-h844dp-port-night-xhdpi") fun dark() { capture("dark") }
     @Test fun tabs() {
         ui.onNodeWithText("O que vamos ver?").assertIsDisplayed()
         capture("chat")
         ui.onNodeWithText("Abre a Netflix").performClick()
         ui.onNodeWithContentDescription("Enviar").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Menu").performClick()
+        capture("drawer")
         ui.onNodeWithText("Comando").performClick()
         ui.onNodeWithText("OK").assertIsDisplayed()
         capture("remote")
+        ui.onNodeWithContentDescription("Voltar à conversa").performClick()
+        ui.onNodeWithContentDescription("Menu").performClick()
         ui.onNodeWithText("Temporizador").performClick()
         ui.onNodeWithText("30 min").assertIsDisplayed()
         capture("timer")
-        ui.onNodeWithContentDescription("Definições").performClick()
+        ui.onNodeWithContentDescription("Voltar à conversa").performClick()
+        ui.onNodeWithContentDescription("Menu").performClick()
+        ui.onNodeWithText("Definições").performClick()
         ui.onNodeWithText("OpenAI").assertExists()
         capture("settings")
-        ui.onNodeWithText("Televisões e Bluetooth").performClick()
+        ui.onNodeWithText("Televisões").performClick()
+        ui.onNodeWithText("Opções avançadas").performClick()
         ui.onNodeWithText("Emparelhar por IP").assertIsDisplayed()
         capture("devices")
     }

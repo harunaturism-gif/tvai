@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.AITV" parent="android:style/Theme.Material.NoActionBar">
+    <style name="Theme.AITV" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">#101016</item>
         <item name="android:colorAccent">#B9A6FF</item>
         <item name="android:fontFamily">sans</item>

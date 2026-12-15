@@ -8,6 +8,8 @@ enum class Streaming(val label: String, val pkg: String, val url: String, val pa
     NETFLIX("Netflix","com.netflix.ninja","netflix://","netflix"),
     YOUTUBE("YouTube","com.google.android.youtube.tv","https://www.youtube.com","you ?tube"),
     PRIME("Prime Video","com.amazon.amazonvideo.livingroom","https://app.primevideo.com","(?:amazon )?prime(?: video)?"),
+    MAX("HBO Max","com.wbd.stream","https://play.max.com","(?:hbo )?max"),
+    SPOTIFY("Spotify","com.spotify.tv.android","https://open.spotify.com","spotify"),
     DISNEY("Disney+","com.disney.disneyplus","https://www.disneyplus.com","disney(?: ?plus|\\+)?");
     fun search(query: String): String? {
         val q = URLEncoder.encode(query,"UTF-8").replace("+","%20")
@@ -15,7 +17,8 @@ enum class Streaming(val label: String, val pkg: String, val url: String, val pa
             YOUTUBE -> "https://www.youtube.com/results?search_query=$q"
             NETFLIX -> "https://www.netflix.com/search?q=$q"
             PRIME -> "https://app.primevideo.com/search?phrase=$q"
-            DISNEY -> null
+            SPOTIFY -> "https://open.spotify.com/search/$q"
+            DISNEY,MAX -> null
         }
     }
     fun title(query: String): String? = when {
@@ -33,13 +36,18 @@ enum class Button(val code: Int, val label: String) {
     HOME(3,"Início"), BACK(4,"Voltar"), MENU(82,"Menu"), SEARCH(84,"Pesquisar"),
     LOUDER(24,"Volume +"), SOFTER(25,"Volume −"), MUTE(164,"Som"),
     PLAY(126,"Reproduzir"), PAUSE(127,"Pausa"), FORWARD(90,"Avançar"), REWIND(89,"Retroceder"),
-    ON(224,"Ligar"), OFF(223,"Desligar")
+    ON(224,"Ligar"), OFF(26,"Desligar")
 }
 data class Action(val op: String, val arg: String = "") {
     constructor(op: String, n: Int) : this(op,n.toString())
     val label get() = operations[op] ?: op
 }
 val operations = linkedMapOf(
+    "skip_intro" to "Saltar introdução","skip_recap" to "Saltar resumo","next_episode" to "Próximo episódio","seek" to "Procurar instante",
+    "type_on_tv" to "Escrever na TV","cast_photo" to "Escolher fotografia","cast_video" to "Escolher vídeo","cast_audio" to "Escolher áudio",
+    "start_screen_mirroring" to "Espelhar ecrã","stop_screen_mirroring" to "Terminar espelhamento",
+    "select_tv" to "Selecionar televisão","get_streaming_availability" to "Consultar plataformas",
+    "search_episode" to "Procurar episódio","recommend_content" to "Escolher conteúdo","get_device_state" to "Consultar dispositivo",
     "discover_tv" to "Procurar TVs", "connect_tv" to "Ligar à TV", "power_on" to "Ligar televisão",
     "power_off" to "Desligar televisão", "launch_app" to "Abrir aplicação", "close_app" to "Sair da aplicação",
     "search_content" to "Pesquisar", "open_content" to "Abrir título", "play" to "Reproduzir", "pause" to "Pausa",
@@ -84,6 +92,9 @@ object Planner {
     fun currentMedia(value: String) = Regex("""(?:(?:o|a|esse|essa|este|esta|the|this|current|meu) )?(?:episodio|episode|filme|video|serie|conteudo|que estava a dar)(?: atual| de agora)?""").matches(plain(value))
     fun plan(text: String, previousApp: Streaming? = null, previousTitle: String = ""): List<Action> {
         if (sensitive(text)) return emptyList()
+        Routing.special(text)?.let { return listOf(it) }
+        val clean=Routing.normalize(text)
+        if(clean!=text) return plan(clean,previousApp,previousTitle)
         var app = previousApp
         val out = mutableListOf<Action>()
         fun act(op: String,arg: String = "") { out += Action(op,arg) }
@@ -121,7 +132,8 @@ object Planner {
                     else -> act("get_volume")
                 }
                 has("pausa\\w*|pause") -> act("pause")
-                has("avanca\\w*|forward|skip|next") -> key(Button.FORWARD)
+                has("next episode|proximo episodio|episodio seguinte") -> act("next_episode")
+                has("avanca\\w*|forward|fast forward") -> key(Button.FORWARD)
                 has("retrocede\\w*|retroceder|rewind|recua\\w*") -> key(Button.REWIND)
                 has("volta\\w*|back|anterior") -> key(Button.BACK)
                 has("home|inicio|principal") -> key(Button.HOME)
@@ -163,10 +175,12 @@ object Planner {
         val media = MediaRequest(text,previousTitle)
         val ep = media.exact()
         val specific = when {
+            previousTitle.isNotBlank() && Routing.again(text) && !media.episodePrompt -> Action("recommend_movie")
             media.resume -> Action("play")
             ep != null -> Action("open_episode",ep.key)
             media.again -> Action("open_content",previousTitle)
             media.wantsMovie -> Action("recommend_movie")
+            out.any { it.op == "next_episode" } -> Action("next_episode")
             media.episodePrompt && (media.number != null || media.startEpisode || media.noPlayback) && !out.any { it.op == "play" || it.op == "pause" } ->
                 Action("clarify_episode")
             else -> null

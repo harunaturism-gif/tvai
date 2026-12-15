@@ -1,0 +1,31 @@
+TVAI-0.5.apk
+package: name='pt.aitv.assistant' versionCode='7' versionName='0.5-beta' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+launchable-activity: name='pt.aitv.MainActivity'  label='' icon=''
+package: pt.aitv.assistant
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_WIFI_STATE'
+uses-permission: name='android.permission.CHANGE_WIFI_MULTICAST_STATE'
+uses-permission: name='android.permission.SCHEDULE_EXACT_ALARM'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='com.google.android.apps.aicore.service.BIND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+permission: pt.aitv.assistant.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='pt.aitv.assistant.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Number of signers: 1
+Signer #1 certificate SHA-256 digest: 68a6cd1bfe1eea3cf73ef59cd36b476c77b022def1af682e5402afb66a05766a
+Certificado da 0.4
+Signer #1 certificate SHA-256 digest: 68a6cd1bfe1eea3cf73ef59cd36b476c77b022def1af682e5402afb66a05766a
+zipalign -c 4 OK
+unzip -tq OK
+events.tsv OK
+1b0b029a2a09bbf2eff82c2785b60d443384117edf6ce7e8c64466d2cf6ec5fa  TVAI-0.5.apk

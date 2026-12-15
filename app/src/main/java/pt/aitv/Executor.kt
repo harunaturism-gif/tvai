@@ -8,11 +8,10 @@ internal class Executor(
     private val link: TvLink,
     private val alarm: Shutdown,
     private val scan: suspend () -> Int,
-    private val bluetooth: suspend (Button) -> Boolean,
     private val confirm: suspend () -> Boolean,
     var app: Streaming?,
     var title: String,
-    private val picks: Picks = Picks()
+    var picks: Picks = Picks()
 ) {
     var sentPlayback = false
         private set
@@ -29,25 +28,15 @@ internal class Executor(
             true
         } == true
     }
-    private fun bridge(op: String, arg: String = "") = tv?.let { Bridge.call(it,op,app?.pkg.orEmpty(),arg) }
-    private fun accepted(op: String, arg: String = "") = bridge(op,arg)?.optBoolean("ok") == true
     private suspend fun press(s: ActiveTv?, k: Button): String {
         if (k == Button.OK && !confirm()) return "Seleção cancelada."
-        if (s == null) {
-            if (bluetooth(k)) { if (k == Button.PLAY) sentPlayback = true; return "${k.label} · Tecla enviada por Bluetooth." }
-            if (k == Button.OFF && accepted("sleep")) return "Pedido de bloqueio aceite pelo complemento."
-            return unavailable()
-        }
-        val on = k == Button.ON
-        val power = on || k == Button.OFF
-        if (power && s.state.on == on) return "A TV já indica estar " + if (on) "ligada." else "desligada."
+        if (s == null) return unavailable()
+        if (k == Button.OFF) return Power.off(s)
+        if (k == Button.ON && s.state.on == true) return "A TV já indica estar ligada."
         val before = s.state
         s.remote.key(k.code)
         if (k == Button.PLAY) sentPlayback = true
-        if (power) {
-            if (awaitState(1500) { it.on == on }) return if (on) "A TV confirmou que está ligada." else "A TV confirmou a suspensão."
-            if (!on && s.state.on == true && accepted("sleep")) return "O complemento aceitou o bloqueio do ecrã."
-        }
+        if (k == Button.ON && awaitState(1500) { it.on == true }) return "A TV confirmou que está ligada."
         if (k == Button.MUTE && awaitState(700) { it.muted != null && it.muted != before.muted })
             return if (s.state.muted == true) "Som silenciado pela TV." else "Som ativado pela TV."
         if (k == Button.LOUDER || k == Button.SOFTER) {
@@ -59,11 +48,7 @@ internal class Executor(
     private fun unavailable() = if (tv == null) "Emparelhe uma TV para executar este pedido." else "Não consegui ligar a ${tv.name}."
     private suspend fun volume(s: ActiveTv?, n: Int, relative: Boolean): String {
         if (relative) require(n in -10..10) else require(n in 0..100)
-        if (s == null) {
-            if (!relative) return unavailable()
-            repeat(abs(n)) { if (!bluetooth(if (n < 0) Button.SOFTER else Button.LOUDER)) return unavailable() }
-            return "Volume · Teclas Bluetooth enviadas."
-        }
+        if (s == null) return unavailable()
         awaitState(650) { it.volume != null }
         val start = s.state.volume
         if (start == null) {
@@ -96,12 +81,7 @@ internal class Executor(
         if (s?.state?.app == target.pkg) return "$label já está em primeiro plano."
         val sent = s != null && runCatching { s.remote.launch(target.url) }.isSuccess
         if (sent && awaitState(2400) { it.app == target.pkg }) return "$label em primeiro plano."
-        val alt = accepted("launch")
-        if (alt) {
-            delay(850)
-            if (bridge("status")?.optString("app") == target.pkg) return "$label em primeiro plano."
-        }
-        return if (sent || alt) "$label · Abertura pedida, por confirmar." else "Não consegui abrir $label."
+        return if (sent) "$label · Abertura pedida, por confirmar." else "Não consegui abrir $label."
     }
     private suspend fun precise(s: ActiveTv?, ep: Episode, alternate: Boolean): String {
         if (s == null) return unavailable()
@@ -143,7 +123,6 @@ internal class Executor(
         }
         var searched = false
         if (!directSent) {
-            searched = accepted("search",q)
             if (!searched && s != null) {
                 val url = target.search(q)
                 searched = url != null && runCatching { s.remote.launch(url) }.isSuccess
@@ -164,17 +143,9 @@ internal class Executor(
             delay(1500)
         }
         currentCoroutineContext().ensureActive()
-        val selected = accepted("title",q)
-        if (selected) delay(1100)
-        if (selected || directSent) {
-            sentPlayback = true
-            val clicked = accepted("play")
-            if (!clicked && s?.state?.app == target.pkg) s.remote.key(Button.PLAY.code)
-            delay(500)
-            val state = bridge("status")
-            val audio = state?.optBoolean("audio") == true && state.optString("app") == target.pkg
-            return "«$q» · " + (if (clicked) "Botão de reprodução acionado." else "Pedido de abertura enviado.") +
-                if (audio) " Áudio ativo. Título por confirmar." else " Reprodução por confirmar."
+        if (directSent) {
+            if (s?.state?.app == target.pkg && target != Streaming.SPOTIFY) s.remote.key(Button.PLAY.code)
+            return "«$q» · Pedido de abertura enviado. Reprodução por confirmar."
         }
         return "Pesquisa de «$q» enviada. Sem resultado exato confirmado para iniciar a reprodução."
     }
@@ -197,7 +168,7 @@ internal class Executor(
             "connect_tv" -> if (s != null) "Ligação autenticada a ${s.tv.name}." else unavailable()
             "power_on" -> press(s,Button.ON)
             "power_off" -> press(s,Button.OFF)
-            "play" -> if (accepted("play")) { sentPlayback = true; "A TV aceitou o toque em Reproduzir." } else press(s,Button.PLAY)
+            "play" -> press(s,Button.PLAY)
             "pause" -> press(s,Button.PAUSE)
             "mute","unmute" -> {
                 val desired = a.op == "mute"
@@ -208,6 +179,10 @@ internal class Executor(
             "launch_app" -> launch(s,requireNotNull(Streaming.find(a.arg)))
             "close_app" -> { val r = press(s,Button.HOME); "$r A aplicação pode continuar em segundo plano." }
             "search_content","open_content" -> content(s,a.arg,a.op == "open_content")
+            "ime_delete","ime_enter" -> if (s?.remote?.keyboard != true) "Sem campo de texto confirmado." else {
+                s.remote.key(if (a.op == "ime_delete") 67 else 66)
+                "Tecla enviada. Resultado por confirmar."
+            }
             "input_text" -> {
                 if (s?.remote?.keyboard != true || Planner.sensitive(a.arg)) "Sem campo de texto confirmado."
                 else { s.remote.type(a.arg); "Texto enviado para o teclado da TV." }
@@ -215,9 +190,8 @@ internal class Executor(
             "adjust_volume","set_volume" -> volume(s,requireNotNull(n),a.op == "adjust_volume")
             "get_volume" -> s?.state?.volume?.let { "Volume indicado pela TV: $it." } ?: "Volume indisponível."
             "get_screen_state","verify_action" -> {
-                val info = bridge("status")
-                if (s == null && info == null) return unavailable()
-                val pack = info?.optString("app")?.ifBlank { null } ?: s?.state?.app
+                if (s == null) return unavailable()
+                val pack = s.state.app
                 val foreground = Streaming.entries.find { it.pkg == pack }?.label ?: "desconhecida"
                 val power = when(s?.state?.on) { true -> "ligada"; false -> "desligada"; null -> "sem indicação de energia" }
                 "TV $power · App: $foreground · Volume: ${s?.state?.volume ?: "—"}."

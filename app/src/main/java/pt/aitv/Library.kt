@@ -26,7 +26,7 @@ data class LibraryItem(
     val id: String, val kind: String, val title: String, val originalTitle: String = "",
     val overview: String = "", val year: Int = 0, val rating: Double = 0.0, val minutes: Int = 0,
     val genres: List<String> = emptyList(), val poster: String = "", val trailer: String = "",
-    val netflixId: String = "", val provider: String = "Netflix"
+    val netflixId: String = "", val provider: String = "Netflix",val offers:List<Offer> = emptyList(),val language:String="",val seasons:Int=0
 )
 
 data class LibrarySnapshot(val country: String, val updatedAt: Long = 0, val items: List<LibraryItem> = emptyList())
@@ -164,6 +164,7 @@ object Library {
         catch (_: Exception) { throw LibraryFailure("O catálogo recebido é inválido ou de outro país.") }
     }
 
+    internal suspend fun query(url:String,token:String) = fetch(url,token,http)
     private suspend fun fetch(url: String, token: String, client: OkHttpClient): JSONObject {
         val req = Request.Builder().url(url).header("Authorization","Bearer $token")
             .header("Accept","application/json").build()
@@ -273,7 +274,7 @@ object Library {
         "tv:93405:2021" to "81040344"
     )
 
-    private val genreNames = mapOf(
+    internal val genreNames = mapOf(
         28 to "Ação", 12 to "Aventura", 16 to "Animação", 35 to "Comédia", 80 to "Crime",
         99 to "Documentário", 18 to "Drama", 10751 to "Família", 14 to "Fantasia", 36 to "História",
         27 to "Terror", 10402 to "Música", 9648 to "Mistério", 10749 to "Romance", 878 to "Ficção científica",
@@ -282,7 +283,7 @@ object Library {
         10765 to "Ficção científica e fantasia", 10766 to "Novela", 10767 to "Talk show", 10768 to "Guerra e política"
     )
 
-    private data class Candidate(val kind: String, val id: Int, val summary: JSONObject)
+    internal data class Candidate(val kind: String, val id: Int, val summary: JSONObject)
 
     // One discover page per kind, bounded concurrency and optional details. A failed
     // discover request aborts the whole snapshot, preserving the previous version.
@@ -330,7 +331,7 @@ object Library {
             .put("items",JSONArray(items)),cfg.country)
     }
 
-    private fun mapItem(info: Candidate, details: JSONObject): JSONObject {
+    internal fun mapItem(info: Candidate, details: JSONObject): JSONObject {
         val row = info.summary
         val movie = info.kind == "movie"
         val titleField = if (movie) "title" else "name"

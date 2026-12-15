@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 @Composable fun Devices(vm: Assistant) {
     var ip by remember { mutableStateOf("") }
     var remove by remember { mutableStateOf<Tv?>(null) }
-    var code by remember(vm.tv) { mutableStateOf("") }
+    var advanced by remember { mutableStateOf(false) }
     val live by vm.state.collectAsState()
     SheetColumn {
         if (vm.devices.isNotEmpty()) {
@@ -71,69 +71,32 @@ import kotlinx.coroutines.launch
             }
         }
         Section("Na mesma rede Wi-Fi")
-        Hint("Beta 0.4 · Não precisa de instalar nada na TV para emparelhar.")
         if (vm.diagnosis.isNotEmpty()) {
             androidx.compose.foundation.text.selection.SelectionContainer {
                 Text(vm.diagnosis,color=danger,fontSize=14.sp)
             }
         }
         Hint("Ligue a Android TV ou Google TV e escolha-a para receber um código de emparelhamento.")
-        if (vm.found.isEmpty()) Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        if (vm.available.isEmpty() && vm.devices.isEmpty()) Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             CircularProgressIndicator(Modifier.size(16.dp),strokeWidth=2.dp)
             Text("A procurar televisões…",color=lilac)
         }
-        vm.found.forEach { t ->
+        vm.available.forEach { t ->
             Row(Modifier.fillMaxWidth().clip(cardShape).background(panel).clickable { vm.startPairing(t) }.padding(16.dp),
                 verticalAlignment=Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(t.name); Hint(t.host) }
                 Text("Emparelhar",color=lilac,fontSize=14.sp)
             }
         }
+        TextButton(onClick={ advanced = !advanced }) { Text("Opções avançadas") }
+        if (advanced) {
         Field(ip,"Endereço IP da televisão") { ip=it.filter { c -> c.isDigit() || c=='.' }.take(15) }
         Primary("Emparelhar por IP",ip.isNotEmpty()) { vm.startPairing(Tv("TV · $ip",ip)) }
-        vm.tv?.let { tv ->
-            Section("Complemento")
-            Hint("Opcional. Instale o AI TV Companion na televisão selecionada. Ative o serviço e copie o código privado.")
-            if (tv.extra.isNotEmpty()) {
-                Text("Código guardado",color=mint)
-                OutlinedButton(onClick={ vm.extra(tv,"") }) { Text("Remover código") }
-            }
-            Field(code,"Código de 32 caracteres",secret=true) {
-                code=it.uppercase().filter { c -> c in "0123456789ABCDEF" }.take(32)
-            }
-            Primary("Validar complemento",Bridge.valid(code)) { vm.extra(tv,code) }
         }
-        BluetoothPanel(vm)
     }
     remove?.let { tv -> Confirm("Esquecer ${tv.name}?","Para voltar a ligar será necessário um novo código.",{ remove=null }) {
         vm.forget(tv); remove=null
     } }
-}
-
-@SuppressLint("MissingPermission")
-@Composable private fun BluetoothPanel(vm: Assistant) {
-    if (Build.VERSION.SDK_INT < 28) return
-    val bt = vm.bt ?: return
-    val ctx = LocalContext.current
-    val status by bt.status.collectAsState()
-    var list by remember { mutableStateOf(emptyList<android.bluetooth.BluetoothDevice>()) }
-    fun devices() {
-        list = runCatching { bt.bonded() }.getOrDefault(emptyList())
-        if (list.isEmpty()) vm.notice="Sem dispositivos Bluetooth emparelhados."
-    }
-    val permit = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) devices() }
-    Section("Bluetooth")
-    Hint("Alternativa para teclas básicas em primeiro plano. Emparelhe primeiro a TV no Android. Requer suporte a teclado HID.")
-    OutlinedButton(onClick={
-        if (Build.VERSION.SDK_INT >= 31) permit.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
-        else devices()
-    }) { Text("Mostrar dispositivos emparelhados") }
-    TextButton(onClick={ runCatching { ctx.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } }) { Text("Abrir Bluetooth do Android") }
-    list.forEach { d -> TextButton(onClick={ bt.start(d) }) { Text(d.name ?: "Dispositivo Bluetooth") } }
-    if (status.isNotEmpty()) {
-        Hint(status)
-        TextButton(onClick={ bt.close() }) { Text("Terminar sessão Bluetooth") }
-    }
 }
 
 @Composable fun SettingsScreen(vm: Assistant) {
@@ -143,7 +106,7 @@ import kotlinx.coroutines.launch
         Row(Modifier.fillMaxWidth().clip(cardShape).background(panel).clickable { vm.page=Page.DEVICES }.padding(18.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Glyph("tv",lilac)
-            Text("Televisões e Bluetooth",Modifier.weight(1f).padding(start=12.dp))
+            Text("Televisões",Modifier.weight(1f).padding(start=12.dp))
             Glyph("right",soft,18)
         }
         Row(Modifier.fillMaxWidth().clip(cardShape).background(panel).clickable { vm.page=Page.SETUP }.padding(18.dp),
@@ -152,6 +115,7 @@ import kotlinx.coroutines.launch
             Text("Catálogo e memória",Modifier.weight(1f).padding(start=12.dp))
             Glyph("right",soft,18)
         }
+        Export(vm)
         Section("Fornecedor de IA")
         Column(Modifier.fillMaxWidth().clip(cardShape).background(panel)) {
             Provider.entries.forEach { p ->
@@ -188,7 +152,7 @@ import kotlinx.coroutines.launch
         Primary("Guardar definições") { vm.saveConfig(config) }
         Section("Privacidade")
         Hint("O histórico e as chaves são cifrados no dispositivo. O ditado usa o serviço de voz do Android, que pode recorrer à internet.")
-        Text("AI TV Assistant   ·   Beta 0.4",color=soft,fontSize=13.sp)
+        Text("AI TV Assistant   ·   Beta 0.5",color=soft,fontSize=13.sp)
     }
 }
 
@@ -248,7 +212,7 @@ import kotlinx.coroutines.launch
         if (vm.tv == null) Primary("Ligar televisão") { vm.page=Page.DEVICES }
         else Primary(if (timer.at > 0) "Alterar temporizador" else "Iniciar temporizador",
             (value.toIntOrNull() ?: 0) in 1..1440 && vm.busy.isEmpty()) { vm.action("schedule_shutdown",value) }
-        Hint("Sem o complemento, mantenha o telemóvel na mesma rede Wi-Fi. A TV tem de aceitar o comando de suspensão.")
+        Hint("Mantenha o telemóvel na mesma rede Wi-Fi. O pedido POWER só é enviado quando a TV indica estar ligada.")
         if (Build.VERSION.SDK_INT >= 31 && !vm.alarm.precise) {
             Hint("O Android pode atrasar alarmes sem acesso à hora exata.")
             OutlinedButton(onClick={ runCatching {
@@ -267,7 +231,7 @@ import kotlinx.coroutines.launch
             CircleKey("back","Voltar",panel) { key(Button.BACK) }
             CircleKey("home","Início",panel) { key(Button.HOME) }
             CircleKey("menu","Menu",panel) { key(Button.MENU) }
-            CircleKey("power",if (live.on == false) "Ligar" else "Suspender",Color(0xFF3B232B),danger) {
+            CircleKey("power",if (live.on == false) "Ligar" else "Desligar",if(Palette.light) Color(0xFFFFE6E8) else Color(0xFF3B232B),danger) {
                 key(if (live.on == false) Button.ON else Button.OFF)
             }
         }

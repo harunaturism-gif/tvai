@@ -60,7 +60,7 @@ class FlowTest {
             override suspend fun connect(tv: Tv) = session
         }
         val ctx = ApplicationProvider.getApplicationContext<Application>()
-        return Executor(tv,link,Shutdown(ctx),{1},{false},{false},null,"")
+        return Executor(tv,link,Shutdown(ctx),{1},{false},null,"")
     }
 
     private fun function(name: String, parameters: JSONObject) =

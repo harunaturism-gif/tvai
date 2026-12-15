@@ -26,13 +26,14 @@ import androidx.activity.*
 import androidx.activity.compose.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.*
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.clearAndSetSemantics
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val vm: Assistant by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        enableEdgeToEdge()
         setContent { App(vm) }
     }
     override fun onStart() { super.onStart(); vm.foreground(true) }
@@ -42,8 +43,12 @@ class MainActivity : ComponentActivity() {
 @Composable fun App(vm: Assistant) {
     val page = vm.page
     val live by vm.state.collectAsState()
-    val main = page.ordinal <= 3
-    fun back() { vm.page = if (page == Page.SETUP) Page.LIBRARY else Page.CHAT }
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    Palette.light = isSystemInDarkTheme().not()
+    fun closeDrawer() { scope.launch { drawer.close() } }
+    BackHandler(drawer.isOpen) { closeDrawer() }
+    fun back() { vm.page = if (page in listOf(Page.SETUP, Page.SEASON)) Page.LIBRARY else Page.CHAT }
     val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val focus = LocalFocusManager.current
     val snack = remember { SnackbarHostState() }
@@ -57,28 +62,33 @@ class MainActivity : ComponentActivity() {
     }
     BackHandler(page != Page.CHAT) { back() }
     MaterialTheme(colorScheme=scheme) {
+        ModalNavigationDrawer(drawerState=drawer,gesturesEnabled=page==Page.CHAT, drawerContent={
+            ModalDrawerSheet(modifier=if(drawer.isOpen) Modifier else Modifier.clearAndSetSemantics {},drawerContainerColor=night) {
+                SideMenu(vm) { closeDrawer() }
+            }
+        }) {
         Surface(color=night,contentColor=ink,modifier=Modifier.fillMaxSize()) {
             Box(Modifier.safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 Column(Modifier.widthIn(max=640.dp).fillMaxSize()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
-                        if (page == Page.CHAT) CircleKey("history","Histórico") { vm.page=Page.HISTORY }
-                        else CircleKey("back","Voltar") { back() }
-                        Text(if (page == Page.CHAT) "AI TV Assistant" else page.label,Modifier.weight(1f),
-                            fontSize=19.sp,letterSpacing=(-0.4).sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
-                        if (page == Page.LIBRARY) CircleKey("gear","Configurar catálogo") { vm.page=Page.SETUP }
-                        else if (main) CircleKey("gear","Definições") { vm.page=Page.SETTINGS }
-                        else Spacer(Modifier.size(48.dp))
-                    }
-                    if (main && !keyboard && page != Page.LIBRARY) {
-                        Row(Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).background(panel)
-                            .border(1.dp,edge,CircleShape).clickable { vm.page = Page.DEVICES }
-                            .padding(horizontal=14.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,
-                            horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Glyph("tv",if (live.ready) mint else lilac,17)
-                            val text = vm.tv?.let { it.name.take(28) + if (live.ready) " · Conectada" else " · Sem ligação" } ?: "Ligar televisão"
-                            Text(text,color=if (live.ready) mint else ink,fontSize=13.sp,fontWeight=FontWeight.Medium,
-                                maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f,fill=false))
-                            Glyph("chevron",soft,15)
+                        if(page==Page.CHAT) {
+                            CircleKey("menu","Menu") { focus.clearFocus();scope.launch { drawer.open() } }
+                            Text("TVAI",fontWeight=FontWeight.Bold,fontSize=20.sp)
+                            Row(Modifier.weight(1f).padding(horizontal=10.dp).heightIn(min=44.dp).clip(CircleShape)
+                                .clickable { vm.page=Page.DEVICES },verticalAlignment=Alignment.CenterVertically,
+                                horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally)) {
+                                Glyph("tv",if(live.ready) mint else soft,16)
+                                Text(vm.tv?.name?:"Ligar televisão",Modifier.weight(1f,false),maxLines=1,overflow=TextOverflow.Ellipsis,
+                                    fontSize=13.sp,color=if(live.ready) mint else soft)
+                                Glyph("chevron",soft,14)
+                            }
+                            if(vm.timer.at>0) CircleKey("clock","Temporizador",tint=mint,diameter=40){vm.page=Page.TIMER}
+                            CircleKey("edit","Nova conversa") { vm.openChat() }
+                        } else {
+                            CircleKey("back","Voltar à conversa") { back() }
+                            Text(page.label,Modifier.weight(1f),fontSize=19.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
+                            if (page == Page.LIBRARY) CircleKey("gear","Configurar catálogo") { vm.page=Page.SETUP }
+                            else Spacer(Modifier.size(48.dp))
                         }
                     }
                     Box(Modifier.weight(1f)) {
@@ -91,31 +101,14 @@ class MainActivity : ComponentActivity() {
                             Page.HISTORY -> History(vm)
                             Page.REMOTE -> Remote(vm,live)
                             Page.TIMER -> Timers(vm)
+                            else -> ToolsPage(vm)
                         }
                     }
                     if (vm.busy.isNotEmpty() && page != Page.CHAT) Progress(vm)
-                    if (main && !keyboard) {
-                        HorizontalDivider(color=Color(0xFF252530))
-                        Row(Modifier.fillMaxWidth().heightIn(min=74.dp),verticalAlignment=Alignment.CenterVertically) {
-                            listOf(Page.CHAT,Page.LIBRARY,Page.REMOTE,Page.TIMER).forEach {
-                                val active = it == page
-                                val color = if (active) lilac else soft
-                                Column(Modifier.weight(1f).clickable { focus.clearFocus(); vm.page = it }.padding(vertical=9.dp),
-                                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                    Box(Modifier.size(60.dp,32.dp).clip(CircleShape)
-                                        .background(if (active) Color(0xFF302844) else Color.Transparent),contentAlignment=Alignment.Center) {
-                                        Glyph(it.icon,color,22)
-                                        if (it == Page.TIMER && vm.timer.at > 0) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(6.dp).background(mint,CircleShape))
-                                    }
-                                    Text(if (it == Page.TIMER && LocalConfiguration.current.screenWidthDp < 370) "Timer" else it.label,
-                                        color=color,fontSize=12.sp,lineHeight=16.sp,fontWeight=if (active) FontWeight.SemiBold else FontWeight.Normal)
-                                }
-                            }
-                        }
-                    }
                 }
-                SnackbarHost(snack,Modifier.align(Alignment.BottomCenter).padding(bottom=if (main && !keyboard) 80.dp else 8.dp))
+                SnackbarHost(snack,Modifier.align(Alignment.BottomCenter).padding(bottom=8.dp))
             }
+        }
         }
         if (vm.asking) Confirm("Enviar OK à televisão?","Verifique a seleção na TV. OK pode confirmar uma compra, instalação ou alteração.",{ vm.answer(false) }) { vm.answer(true) }
         if (vm.pairing != null) PinDialog(vm)
@@ -131,6 +124,8 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable private fun Chat(vm: Assistant, keyboard: Boolean) {
+    var attachments by remember { mutableStateOf(false) }
+    if(attachments) Attachments(vm) { attachments=false }
     val lines = vm.current.lines
     val focus = LocalFocusManager.current
     val voice = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -190,31 +185,30 @@ class MainActivity : ComponentActivity() {
                 }
             } else {
                 val list = rememberLazyListState()
-                LaunchedEffect(lines.lastOrNull(),keyboard) { list.scrollToItem(lines.lastIndex) }
+                LaunchedEffect(lines.lastOrNull(),keyboard,vm.partial) { list.scrollToItem(if(vm.partial.isEmpty()) lines.lastIndex else lines.size) }
                 LazyColumn(Modifier.fillMaxSize(),list,contentPadding=PaddingValues(19.dp,22.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
                     items(lines) { line ->
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=if (line.user) Arrangement.End else Arrangement.Start) {
-                            if (!line.user) Box(Modifier.size(32.dp).background(Color(0xFF312849),CircleShape),contentAlignment=Alignment.Center) {
-                                Glyph("tv",lilac,18)
-                            }
                             if (line.user) {
                                 Text(line.text,color=ink,fontSize=16.sp,lineHeight=23.sp,
                                     modifier=Modifier.fillMaxWidth(.88f).wrapContentWidth(Alignment.End)
-                                        .background(Color(0xFF393054),RoundedCornerShape(20.dp,20.dp,5.dp,20.dp)).padding(16.dp,12.dp))
-                            } else Column(Modifier.weight(1f).padding(start=12.dp,top=3.dp)) {
+                                        .background(panel,RoundedCornerShape(22.dp)).padding(16.dp,12.dp))
+                            } else Column(Modifier.weight(1f).padding(top=3.dp)) {
                                 if (line.source.isNotBlank()) Text(line.source,color=lilac,fontSize=13.sp,
                                     fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(bottom=5.dp))
-                                SelectionContainer { Text(line.text,color=ink,fontSize=16.sp,lineHeight=23.sp) }
+                                SelectionContainer { Text(markdown(line.text),color=ink,fontSize=16.sp,lineHeight=25.sp) }
                                 Feedback(vm,line.attempt)
                                 if (line === lines.last() && vm.busy.isEmpty() && !keyboard) {
                                     val title = vm.current.title
-                                    val movie = remember(title,vm.snapshot) { if (title.isBlank()) null else Picks(vm.snapshot).find(title) }
+                                    val movie = remember(title,vm.snapshot,vm.results) { if (title.isBlank()) null else vm.picks.find(title) }
                                     val episode = if (title.isNotEmpty()) Catalogue.episode(title) else null
                                     val ask = line.text.contains("Diga «abre esse»") || line.text.contains("Pode dizer «abre esse»")
-                                    if (movie != null || episode != null) {
+                                    if(vm.events.isNotEmpty()) vm.events.forEach { EventChoice(vm,it) }
+                                    else if (movie != null || episode != null) {
+                                        if(movie!=null) PickCard(vm,movie)
                                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top=6.dp),
                                             horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                            if (ask) AssistChip(onClick={ vm.submit("Abre esse") },label={ Text("Abrir na TV") })
+                                            if (ask && movie==null) AssistChip(onClick={ vm.submit("Abre esse") },label={ Text("Abrir na TV") })
                                             if (movie != null) {
                                                 val series = movie.kind == "tv"
                                                 AssistChip(onClick={ vm.submit(if (series) "Sugere outra série" else "Sugere outro filme") },
@@ -232,20 +226,21 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
-                    if (vm.tv == null) item { OutlinedButton(onClick={ vm.page = Page.DEVICES }) { Text("Ligar televisão") } }
+                    if (vm.partial.isNotBlank()) item { Text(markdown(vm.partial),lineHeight=25.sp) }
                 }
             }
         }
         if (vm.busy.isNotEmpty()) Progress(vm)
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=14.dp).clip(RoundedCornerShape(31.dp))
-            .background(panel).border(1.dp,Color(0xFF383744),RoundedCornerShape(31.dp)).padding(8.dp),
+            .background(panel).border(1.dp,edge,RoundedCornerShape(31.dp)).padding(8.dp),
             verticalAlignment=Alignment.CenterVertically) {
+            CircleKey("plus","Anexos",diameter=42) { focus.clearFocus();attachments=true }
             BasicTextField(vm.draft,{ vm.draft = it.take(1000) },Modifier.weight(1f).padding(start=12.dp,end=8.dp),
                 textStyle=TextStyle(color=ink,fontSize=16.sp,lineHeight=22.sp),cursorBrush=SolidColor(lilac),
                 maxLines=4,keyboardOptions=KeyboardOptions(imeAction=ImeAction.Send),
                 keyboardActions=KeyboardActions(onSend={ send() }),
                 decorationBox={ inner ->
-                    Box { if (vm.draft.isEmpty()) Text("Mensagem para a TV",fontSize=16.sp,color=soft); inner() }
+                    Box { if (vm.draft.isEmpty()) Text("Pergunte ao TVAI",fontSize=16.sp,color=soft); inner() }
                 })
             when {
                 vm.busy.isNotBlank() -> CircleKey("stop","Parar",lilac,night,46) { vm.cancel() }
@@ -256,20 +251,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 @Composable private fun Suggest(id: String, text: String, compact: Boolean, click: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical=5.dp).clip(cardShape).background(Color(0xFF1A1A23))
-        .border(1.dp,Color(0xFF2D2D39),cardShape).clickable { click(text) }
+    Row(Modifier.fillMaxWidth().padding(vertical=5.dp).clip(cardShape).background(night)
+        .border(1.dp,edge,cardShape).clickable { click(text) }
         .padding(horizontal=14.dp,vertical=if (compact) 9.dp else 13.dp),verticalAlignment=Alignment.CenterVertically) {
-        Box(Modifier.size(32.dp).background(when (id) { "movie" -> Color(0xFF1E3938); "moon" -> Color(0xFF302847); "netflix" -> Color(0xFF0B0B11); else -> Color(0xFF302026) },RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
-            when(id) {
-                "movie" -> Glyph("play",mint,19)
-                "netflix" -> Text("N",fontSize=22.sp,fontWeight=FontWeight.Black,color=Color(0xFFFF2334),letterSpacing=(-1).sp)
-                "youtube" -> Canvas(Modifier.size(22.dp,16.dp)) {
-                    drawRoundRect(Color(0xFFFF2237),cornerRadius=CornerRadius(size.height*.29f))
-                    drawPath(Path().apply { moveTo(size.width*.4f,size.height*.26f); lineTo(size.width*.71f,size.height*.5f); lineTo(size.width*.4f,size.height*.74f); close() },Color.White)
-                }
-                else -> Glyph(id,lilac,20)
-            }
-        }
+        Glyph(when(id) { "movie" -> "play"; "netflix" -> "tv"; else -> id },lilac,20)
         Text(text,Modifier.weight(1f).padding(horizontal=if (compact) 9.dp else 12.dp),fontSize=if (compact) 14.sp else 15.sp,lineHeight=20.sp,fontWeight=FontWeight.Medium)
         Glyph("diagonal",soft,18)
     }

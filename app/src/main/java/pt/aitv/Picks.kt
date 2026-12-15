@@ -115,7 +115,7 @@ internal class Filters(text: String) {
 }
 
 /** No API keys, URLs or arbitrary model-produced IDs pass into the TV control layer. */
-class Picks(val snapshot: LibrarySnapshot? = null, val taste: Taste = Taste()) {
+class Picks(val snapshot: LibrarySnapshot? = null, val taste: Taste = Taste(),val viewing:Viewing=Viewing()) {
     val synced get() = snapshot != null && snapshot.updatedAt > 0
     val stale get() = synced && System.currentTimeMillis() - snapshot!!.updatedAt >= 86_400_000L
     val items by lazy { if (synced) snapshot!!.items else Starter.items }
@@ -129,11 +129,24 @@ class Picks(val snapshot: LibrarySnapshot? = null, val taste: Taste = Taste()) {
     }
     fun ranked(text: String, previous: String = "", recent: List<Line> = emptyList()): List<LibraryItem> {
         val filter = Filters(text)
+        val similar=Regex("""(?:parecid[ao] com|estilo|semelhante a|similar to|like)\s+(.+)""").find(plain(text))
+            ?.groupValues?.get(1)?.trim(' ','.','?','!')
+        val reference=similar?.let { q -> find(q) ?: Starter.items.firstOrNull { plain(it.title)==q || plain(it.originalTitle)==q } }
+        val related=reference?.let {tokens(it.genres.joinToString(" "))}.orEmpty()
         val history = recent.filterNot { it.user }.takeLast(5)
         return items.mapNotNull { item ->
-            if (item.preferenceId in taste.hidden) return@mapNotNull null
-            val score = filter.score(item,tags,bonuses) ?: return@mapNotNull null
-            item to (score - (if (previous == item.title) 100 else 0) -
+            if (similar!=null && (plain(item.title)==similar || plain(item.originalTitle)==similar)) return@mapNotNull null
+            if (item.preferenceId in taste.hidden || viewing.exclude && item.preferenceId in viewing.seen) return@mapNotNull null
+            val score = filter.score(item,tags+related,bonuses) ?: return@mapNotNull null
+            val access = when {
+                item.offers.any(viewing::included) -> 8
+                viewing.eligible(item).isNotEmpty() -> 3
+                item.offers.isNotEmpty() -> -15
+                else -> 0
+            }
+            val profile = (if(item.language in viewing.languages) 5 else 0) +
+                (if(viewing.minutes>0 && item.minutes in 1..viewing.minutes) 4 else 0)
+            item to (score + profile + access - (if (previous == item.title) 100 else 0) -
                 (if (history.any { item.title in it.text }) 4 else 0))
         }.sortedByDescending { it.second }.map { it.first }
     }
@@ -147,7 +160,7 @@ class Picks(val snapshot: LibrarySnapshot? = null, val taste: Taste = Taste()) {
             item.year.takeIf { it > 0 }?.toString(),
             item.minutes.takeIf { it > 0 }?.let { if (item.kind == "tv") "$it min / ep." else "$it min" },
             item.rating.takeIf { it > 0 }?.let { "TMDB %.1f/10".format(it) },
-            snapshot?.takeIf { synced }?.let { "Netflix · "+it.country+(if (stale) " · Dados antigos" else "") } ?: "Disponibilidade regional por confirmar"
+            snapshot?.takeIf { synced }?.let { item.where()+" · "+it.country+(if (stale) " · Dados antigos" else "") } ?: "Disponibilidade regional por confirmar"
         ).joinToString(" · ")
         return listOf("Sugiro «"+item.title+"».",meta,item.overview.take(330).let {
             if (item.overview.length > 330) it.substringBeforeLast(' ')+"…" else it
@@ -155,7 +168,7 @@ class Picks(val snapshot: LibrarySnapshot? = null, val taste: Taste = Taste()) {
     }
     fun shortlist(query: String, previous: String, recent: List<Line>): String {
         val rows = ranked(query,previous,recent).take(16).map { item ->
-            JSONObject().put("id",item.id).put("title",item.title).put("type",item.kind)
+            JSONObject().put("offers",item.where()).put("id",item.id).put("title",item.title).put("type",item.kind)
                 .put("genres",JSONArray(item.genres)).put("minutes",item.minutes)
                 .put("rating",item.rating).put("plot",item.overview.take(220))
         }
