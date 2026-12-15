@@ -1,5 +1,7 @@
 # AI TV Assistant · Beta 0.4
 
+[Backlog do TVAI · Onde assistir com JustWatch e TMDB](BACKLOG.md)
+
 Aplicação Android para telemóvel em Kotlin e Jetpack Compose. A TV não precisa de computador ou de root. Nas novas instalações, o modo local vem selecionado. Os ficheiros APK são aplicações Android e devem ser abertos no respetivo dispositivo.
 
 ## Atualizar para a Beta 0.4
