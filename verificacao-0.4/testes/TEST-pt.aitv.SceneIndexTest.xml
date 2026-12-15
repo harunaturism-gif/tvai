@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.SceneIndexTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:31" time="0.145">
+  <properties />
+  <testcase name="ambiguousRequestsNeverAutoplay" classname="pt.aitv.SceneIndexTest" time="0.001" />
+  <testcase name="eventsAndTermsMatchThePackagedCatalogue" classname="pt.aitv.SceneIndexTest" time="0.033" />
+  <testcase name="resolvesEventsWithoutNeedingTheEpisodeNumber" classname="pt.aitv.SceneIndexTest" time="0.106" />
+  <testcase name="partialEvidenceIsOnlyASuggestion" classname="pt.aitv.SceneIndexTest" time="0.002" />
+  </testsuite>

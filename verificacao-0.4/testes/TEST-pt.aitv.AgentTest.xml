@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.AgentTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:04" time="5.706">
+  <properties />
+  <testcase name="noInsecureEndpoint" classname="pt.aitv.AgentTest" time="4.981" />
+  <testcase name="toolResultsAreFedBack" classname="pt.aitv.AgentTest" time="0.303" />
+  <testcase name="offlineFallback" classname="pt.aitv.AgentTest" time="0.097" />
+  <testcase name="failureDoesNotRepeat" classname="pt.aitv.AgentTest" time="0.085" />
+  <testcase name="quota" classname="pt.aitv.AgentTest" time="0.053" />
+  <testcase name="keyError" classname="pt.aitv.AgentTest" time="0.065" />
+  <testcase name="alarmPersistsAndCancels" classname="pt.aitv.AgentTest" time="0.121" />
+  </testsuite>

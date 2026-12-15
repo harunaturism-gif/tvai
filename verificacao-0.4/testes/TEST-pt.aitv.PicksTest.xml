@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.PicksTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:03" time="0.804">
+  <properties />
+  <testcase name="explicitTasteAffectsChoice" classname="pt.aitv.PicksTest" time="0.748" />
+  <testcase name="eventGoesToExactVideo" classname="pt.aitv.PicksTest" time="0.033" />
+  <testcase name="certaintyRequiresFeedback" classname="pt.aitv.PicksTest" time="0.011" />
+  <testcase name="strictFiltersOffline" classname="pt.aitv.PicksTest" time="0.006" />
+  <testcase name="signalsAcrossFeeds" classname="pt.aitv.PicksTest" time="0.005" />
+  </testsuite>

@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+android {
+    namespace 'pt.aitv.tv'
+    sourceSets.main.java.srcDir("../shared")
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pt.aitv.companion'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-beta'
+    }
+    signingConfigs {
+        if (System.getenv('AITV_STORE')) {
+            beta {
+                storeFile file(System.getenv('AITV_STORE'))
+                storePassword System.getenv('AITV_PASSWORD')
+                keyAlias 'aitv'
+                keyPassword System.getenv('AITV_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('AITV_STORE')) signingConfig signingConfigs.beta
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+}

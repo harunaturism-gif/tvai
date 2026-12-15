@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.LaunchTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:15" time="9.188">
+  <properties />
+  <testcase name="sendAndOpenSuggestion" classname="pt.aitv.LaunchTest" time="8.884" />
+  <testcase name="oldHistoryAndNewProviderLabel" classname="pt.aitv.LaunchTest" time="0.304" />
+  </testsuite>

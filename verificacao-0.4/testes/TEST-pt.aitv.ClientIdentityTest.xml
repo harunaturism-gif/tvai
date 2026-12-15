@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.ClientIdentityTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:10" time="0.563">
+  <properties />
+  <testcase name="mutualTlsAfterRestore" classname="pt.aitv.ClientIdentityTest" time="0.563" />
+  </testsuite>

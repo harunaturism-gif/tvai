@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.RecommendationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:31" time="0.029">
+  <properties />
+  <testcase name="shorthand" classname="pt.aitv.RecommendationTest" time="0.003" />
+  <testcase name="chooseWithoutPlayingAndFollowUp" classname="pt.aitv.RecommendationTest" time="0.007" />
+  <testcase name="catalogueIntegrity" classname="pt.aitv.RecommendationTest" time="0.003" />
+  <testcase name="noRandomEpisode" classname="pt.aitv.RecommendationTest" time="0.002" />
+  <testcase name="doNotPlay" classname="pt.aitv.RecommendationTest" time="0.003" />
+  <testcase name="asuma" classname="pt.aitv.RecommendationTest" time="0.001" />
+  <testcase name="movieAndVolume" classname="pt.aitv.RecommendationTest" time="0.003" />
+  <testcase name="asumaFollowUp" classname="pt.aitv.RecommendationTest" time="0.002" />
+  <testcase name="volumeRequests" classname="pt.aitv.RecommendationTest" time="0.001" />
+  <testcase name="retryOpensAlternateLink" classname="pt.aitv.RecommendationTest" time="0.001" />
+  <testcase name="noGuess" classname="pt.aitv.RecommendationTest" time="0.001" />
+  </testsuite>

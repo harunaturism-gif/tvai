@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.LibraryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:30" time="1.087">
+  <properties />
+  <testcase name="unavailableDetailsKeepOverviewWithoutInventingLinks" classname="pt.aitv.LibraryTest" time="0.277" />
+  <testcase name="errorDoesNotEchoSecrets" classname="pt.aitv.LibraryTest" time="0.042" />
+  <testcase name="bearerScopedToSelectedServerAndCountry" classname="pt.aitv.LibraryTest" time="0.067" />
+  <testcase name="quotaStopsEnrichmentRatherThanPublishingPartialResponse" classname="pt.aitv.LibraryTest" time="0.256" />
+  <testcase name="maliciousLinksAndInvalidNumbersStripped" classname="pt.aitv.LibraryTest" time="0.028" />
+  <testcase name="incorrectCountryAndOversizedSnapshotRejected" classname="pt.aitv.LibraryTest" time="0.033" />
+  <testcase name="directMovieAndSeries" classname="pt.aitv.LibraryTest" time="0.247" />
+  <testcase name="cachePreservesRecentDataAndIsolatesCountries" classname="pt.aitv.LibraryTest" time="0.04" />
+  <testcase name="strictConfig" classname="pt.aitv.LibraryTest" time="0.026" />
+  <testcase name="dailyScheduleIsPersistedAndNeedsNetwork" classname="pt.aitv.LibraryTest" time="0.068" />
+  </testsuite>

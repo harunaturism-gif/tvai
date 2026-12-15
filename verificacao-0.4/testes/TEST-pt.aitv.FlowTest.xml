@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.FlowTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:11" time="4.38">
+  <properties />
+  <testcase name="modelSelectsMovieWithVolume" classname="pt.aitv.FlowTest" time="2.98" />
+  <testcase name="apiOfflineExactAsumaAndNoBlindPlay" classname="pt.aitv.FlowTest" time="1.296" />
+  <testcase name="exactEpisodeFromModel" classname="pt.aitv.FlowTest" time="0.046" />
+  <testcase name="currentEpisodeNotSearchEvenIfModelMisreads" classname="pt.aitv.FlowTest" time="0.058" />
+  </testsuite>

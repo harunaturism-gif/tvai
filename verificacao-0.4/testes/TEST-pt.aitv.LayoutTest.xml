@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.LayoutTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:24" time="5.93">
+  <properties />
+  <testcase name="chatRecommendation" classname="pt.aitv.LayoutTest" time="0.686" />
+  <testcase name="catalogSetup" classname="pt.aitv.LayoutTest" time="1.357" />
+  <testcase name="catalogFlow" classname="pt.aitv.LayoutTest" time="1.749" />
+  <testcase name="tabs" classname="pt.aitv.LayoutTest" time="1.475" />
+  <testcase name="compact" classname="pt.aitv.LayoutTest" time="0.219" />
+  <testcase name="landscape" classname="pt.aitv.LayoutTest" time="0.217" />
+  <testcase name="controlFeedback" classname="pt.aitv.LayoutTest" time="0.224" />
+  </testsuite>

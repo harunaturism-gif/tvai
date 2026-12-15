@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!catalog.py
+!device.py
+!service.py
+!links.tsv
+!test_server.py
+!smoke.py

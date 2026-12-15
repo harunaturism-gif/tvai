@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+android {
+    namespace 'pt.aitv'
+    sourceSets.main.java.srcDir("../shared")
+    compileSdk 35
+    defaultConfig {
+        applicationId 'pt.aitv.assistant'
+        minSdk 26
+        targetSdk 35
+        versionCode 6
+        versionName '0.4-beta'
+    }
+    signingConfigs {
+        if (System.getenv('AITV_STORE')) {
+            beta {
+                storeFile file(System.getenv('AITV_STORE'))
+                storePassword System.getenv('AITV_PASSWORD')
+                keyAlias 'aitv'
+                keyPassword System.getenv('AITV_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('AITV_STORE')) signingConfig signingConfigs.beta
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            jvmArgs '--add-opens=java.base/java.net=ALL-UNNAMED'
+            maxHeapSize = "1800m"
+            systemProperties System.properties.findAll { k, v -> k.startsWith('robolectric.') }
+        }
+    }
+}
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+    implementation 'androidx.activity:activity-compose:1.10.0'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+    implementation 'com.google.protobuf:protobuf-javalite:3.25.5'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}

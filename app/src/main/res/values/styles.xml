@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.AITV" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101016</item>
+        <item name="android:colorAccent">#B9A6FF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">#101016</item>
+        <item name="android:navigationBarColor">#101016</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

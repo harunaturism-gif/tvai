@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="pt.aitv.PlannerTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-15T13:00:31" time="0.019">
+  <properties />
+  <testcase name="english" classname="pt.aitv.PlannerTest" time="0.006" />
+  <testcase name="noPurchase" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="brasil" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="cancel" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="unsafeTime" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="search" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="relative" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="back" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="casualTitle" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="multi" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="pause" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="timer" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="title" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="shortSearch" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="request" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="currentEpisode" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="publicIp" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="combinedPlay" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="absolute" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="natural" classname="pt.aitv.PlannerTest" time="0.001" />
+  <testcase name="netflix" classname="pt.aitv.PlannerTest" time="0.0" />
+  <testcase name="noNegation" classname="pt.aitv.PlannerTest" time="0.0" />
+  </testsuite>
