@@ -10,11 +10,12 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resumeWithException
 
-enum class Provider(val label: String, val base: String, val model: String) {
-    LOCAL("Local","",""),
+enum class Provider(private val brand: String, val base: String, val model: String) {
+    LOCAL("","",""),
     OPENAI("OpenAI","https://api.openai.com/v1","gpt-4.1-mini"),
     GEMINI("Gemini","https://generativelanguage.googleapis.com/v1beta/openai","gemini-2.5-flash"),
-    CUSTOM("Compatível","","")
+    CUSTOM("","","");
+    val label get()=when(this){LOCAL->tr(R.string.local_engine);CUSTOM->tr(R.string.msg_compativel_697);else->brand}
 }
 data class Config(val provider: Provider = Provider.LOCAL, val key: String = "",
                   val model: String = "", val base: String = "") {
@@ -86,30 +87,30 @@ object Agent {
     internal fun apiReason(status: Int, body: String): String {
         val code = runCatching { JSONObject(body).optJSONObject("error")?.optString("code") }.getOrNull()
         val why = when {
-            code == "insufficient_quota" -> "Quota esgotada. Verifique o saldo e os limites da API."
-            code == "model_not_found" || status == 404 -> "Verifique o modelo, o acesso e o endereço da API."
-            status == 401 -> "Chave da API recusada. Verifique a chave do projeto."
-            status == 403 -> "Acesso recusado. Verifique as permissões do projeto."
-            status == 429 -> "Limite de pedidos ou de utilização atingido."
-            status == 400 -> "Pedido recusado. Verifique se o modelo suporta ferramentas."
-            else -> "Serviço indisponível."
+            code == "insufficient_quota" -> tr(R.string.msg_quota_esgotada_verifique_o_saldo_e_o_405)
+            code == "model_not_found" || status == 404 -> tr(R.string.msg_verifique_o_modelo_o_acesso_e_o_ende_406)
+            status == 401 -> tr(R.string.msg_chave_da_api_recusada_verifique_a_ch_407)
+            status == 403 -> tr(R.string.msg_acesso_recusado_verifique_as_permiss_408)
+            status == 429 -> tr(R.string.msg_limite_de_pedidos_ou_de_utilizacao_a_409)
+            status == 400 -> tr(R.string.msg_pedido_recusado_verifique_se_o_model_410)
+            else -> tr(R.string.msg_servico_indisponivel_411)
         }
         return "HTTP $status · $why"
     }
     private fun explain(e: Exception) = when(e) {
         is ApiError -> e.detail
-        is java.net.UnknownHostException -> "Não encontrei o servidor. Verifique a internet e o DNS."
-        is java.io.InterruptedIOException -> "O modelo demorou demasiado a responder."
-        is javax.net.ssl.SSLException -> "Falhou a ligação segura à API."
-        is IOException -> "Não consegui contactar a API."
-        else -> "Resposta inesperada. Verifique o modelo e o suporte a ferramentas."
+        is java.net.UnknownHostException -> tr(R.string.msg_nao_encontrei_o_servidor_verifique_a_413)
+        is java.io.InterruptedIOException -> tr(R.string.msg_o_modelo_demorou_demasiado_a_respond_414)
+        is javax.net.ssl.SSLException -> tr(R.string.msg_falhou_a_ligacao_segura_a_api_415)
+        is IOException -> tr(R.string.msg_nao_consegui_contactar_a_api_416)
+        else -> tr(R.string.msg_resposta_inesperada_verifique_o_mode_417)
     }
     suspend fun probe(c: Config): String = try {
         val prompt = JSONObject().put("role","user").put("content","Call get_volume once. This is a tool compatibility test.")
         val result = next(c,JSONArray().put(prompt))
         if (result.optJSONArray("tool_calls")?.optJSONObject(0)?.optJSONObject("function")?.optString("name") == "get_volume")
-            "${c.provider.label} · ${c.model} respondeu e chamou a ferramenta de teste. Nenhuma ação na TV."
-        else "A API respondeu, mas não chamou a ferramenta pedida. Verifique o modelo."
+            tr(R.string.msg_c_provider_label_c_model_respondeu_e_419, c.provider.label, c.model)
+        else tr(R.string.msg_a_api_respondeu_mas_nao_chamou_a_fer_420)
     } catch (e: CancellationException) { throw e }
     catch (e: Exception) { "${c.provider.label} · " + explain(e) }
 
@@ -153,9 +154,9 @@ object Agent {
         val log = mutableListOf<String>()
         if (Regex("""(?:(?:utilize|us[ae]|test[ae]|verifica|verifique|use|check) )?(?:(?:a |o )?api (?:da |do )?)?open *(?:ai|ia)(?: pls| por favor)?[.!? ]*""").matches(plain(text))) {
             return listOf(if (c.provider == Provider.OPENAI) probe(c)
-                else "Está a usar ${c.provider.label}. Selecione OpenAI nas Definições e teste a ligação.")
+                else tr(R.string.msg_esta_a_usar_c_provider_label_selecio_423, c.provider.label))
         }
-        if (Planner.sensitive(text)) return listOf("Por segurança, confirme compras, instalações e alterações sensíveis diretamente na televisão. Não executei o pedido.")
+        if (Planner.sensitive(text)) return listOf(tr(R.string.msg_por_seguranca_confirme_compras_insta_424))
         val intent = MediaRequest(text,title)
         val media = MediaTurn(intent,app,recent,picks,remember) { action ->
             currentCoroutineContext().ensureActive()
@@ -179,9 +180,9 @@ object Agent {
                 media.run(a,fields?.optInt("season",0) ?: 0,fields?.optInt("episode",0) ?: 0,
                     if (fields?.has("start") == true) fields.optBoolean("start") else null)
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { "${a.label} · Não foi possível confirmar a operação." }
+            catch (_: Exception) { tr(R.string.msg_a_label_nao_foi_possivel_confirmar_a_426, a.label) }
             completed += a
-            if (a.op !in lookups && result != "Sem nova abertura.") { log.add(result); progress(log.distinct().joinToString("\n")) }
+            if (a.op !in lookups && result != tr(R.string.msg_sem_nova_abertura_400)) { log.add(result); progress(log.distinct().joinToString("\n")) }
             return result
         }
         suspend fun finish(): List<String> {
@@ -247,25 +248,25 @@ object Agent {
             messages.put(msg("user",text))
             val counts = mutableMapOf<Action,Int>()
             for (round in 1..9) {
-                status("A interpretar com ${c.provider.label}")
+                status(tr(R.string.msg_a_interpretar_com_c_provider_label_427, c.provider.label))
                 val reply = if(complete!=null) complete(c,messages)
                     else if(round==1 && fallback.isEmpty() && c.provider==Provider.OPENAI)
-                        request(c,messages,http) { progress("Sem ações na TV\n"+it) }
+                        request(c,messages,http) { progress(tr(R.string.msg_sem_acoes_na_tv_n_62)+it) }
                     else next(c,messages)
                 origin(c.provider.label)
                 val calls = reply.optJSONArray("tool_calls")
                 if (calls == null || calls.length() == 0) {
                     val answer = reply.optString("content","").trim()
                     if (called && completed.isNotEmpty() && completed.all { it.op in lookups } && media.known == null && answer.isNotBlank() && answer != "null")
-                        return listOf("${c.provider.label} · Sem ações na TV\n" + answer.take(2000))
+                        return listOf(tr(R.string.msg_c_provider_label_sem_acoes_na_tv_n_428, c.provider.label) + answer.take(2000))
                     if (!called && answer.isNotBlank() && answer != "null" && media.known == null &&
                         ((answer.endsWith("?") && !intent.wantsMovie) || fallback.isEmpty() || (intent.noPlayback && !intent.wantsMovie)))
-                        return listOf("${c.provider.label} · Sem ações na TV\n" + answer.take(2000))
+                        return listOf(tr(R.string.msg_c_provider_label_sem_acoes_na_tv_n_428, c.provider.label) + answer.take(2000))
                     break
                 }
                 messages.put(reply)
                 for (i in 0 until calls.length()) {
-                    if (log.size >= 16) return log + "Limite de ações atingido."
+                    if (log.size >= 16) return log + tr(R.string.msg_limite_de_acoes_atingido_429)
                     val tool = calls.getJSONObject(i)
                     val function = tool.getJSONObject("function")
                     val name = when(val raw=function.getString("name")) {
@@ -283,7 +284,7 @@ object Agent {
                         if (Planner.currentMedia(q) && plain(text).contains("play")) Action("play") else Action(name,q)
                     } else Action(name,arg)
                     counts[action] = (counts[action] ?: 0)+1
-                    if (counts.getValue(action) > 2) return log + "Parei para evitar repetições."
+                    if (counts.getValue(action) > 2) return log + tr(R.string.msg_parei_para_evitar_repeticoes_430)
                     called = true
                     // Catalog text comes from an external data source. It cannot grant additional control.
                     val browsing = intent.wantsMovie || completed.any { it.op == "search_catalog" || it.op == "find_scene" }
@@ -295,8 +296,8 @@ object Agent {
                             fallback.any { it.op == name && it.arg == action.arg }
                     val protected=name in setOf("power_off","power_on","schedule_shutdown","cancel_shutdown","input_text","select_tv") ||
                         name in setOf("press_key","navigate") && arg.uppercase() in setOf("OFF","ON","OK")
-                    val result = if (protected && action !in fallback) "Ação não autorizada pelo pedido."
-                        else if (browsing && !allowed) "Fora do pedido. Use apenas as ferramentas de catálogo."
+                    val result = if (protected && action !in fallback) tr(R.string.msg_acao_nao_autorizada_pelo_pedido_433)
+                        else if (browsing && !allowed) tr(R.string.msg_fora_do_pedido_use_apenas_as_ferrame_434)
                         else step(action,fields)
                     messages.put(msg("tool",result).put("tool_call_id",tool.getString("id")))
                 }
@@ -304,18 +305,18 @@ object Agent {
             if (called) return finish()
             // The provider responded without tool calls. Do not silently pretend
             // that an API call executed the local command.
-            if (fallback.isNotEmpty()) log += "O modelo não chamou ferramentas. Interpretei o pedido localmente."
+            if (fallback.isNotEmpty()) log += tr(R.string.msg_o_modelo_nao_chamou_ferramentas_inte_435)
         } catch (e: CancellationException) { throw e }
         catch (e: Exception) {
             log += "${c.provider.label} · " + explain(e)
             if (called) {
-                log += "Não repeti os comandos já enviados."
+                log += tr(R.string.msg_nao_repeti_os_comandos_ja_enviados_436)
                 return finish()
             }
-            log += "Usei o modo local."
+            log += tr(R.string.msg_usei_o_modo_local_437)
         }
         origin("Local")
-        if (fallback.isEmpty()) log += "O que quer ver ou controlar? Pode pedir um filme, indicar uma série ou ajustar o som."
+        if (fallback.isEmpty()) log += tr(R.string.msg_o_que_quer_ver_ou_controlar_pode_ped_438)
         fallback.forEach { step(it) }
         return log
     }

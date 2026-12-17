@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites tests="118">
+  <testsuite name="pt.aitv.AgentTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:17" time="5.525">
+    <testcase name="noInsecureEndpoint" classname="pt.aitv.AgentTest" time="4.766" />
+    <testcase name="toolResultsAreFedBack" classname="pt.aitv.AgentTest" time="0.378" />
+    <testcase name="offlineFallback" classname="pt.aitv.AgentTest" time="0.073" />
+    <testcase name="failureDoesNotRepeat" classname="pt.aitv.AgentTest" time="0.035" />
+    <testcase name="quota" classname="pt.aitv.AgentTest" time="0.074" />
+    <testcase name="keyError" classname="pt.aitv.AgentTest" time="0.064" />
+    <testcase name="alarmPersistsAndCancels" classname="pt.aitv.AgentTest" time="0.134" />
+  </testsuite>
+  <testsuite name="pt.aitv.Beta6Test" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:23" time="0.219">
+    <testcase name="spanish" classname="pt.aitv.Beta6Test" time="0.119" />
+    <testcase name="shortcutsCannotExecuteCommands" classname="pt.aitv.Beta6Test" time="0.005" />
+    <testcase name="castingRequests" classname="pt.aitv.Beta6Test" time="0.003" />
+    <testcase name="english" classname="pt.aitv.Beta6Test" time="0.04" />
+    <testcase name="capabilities" classname="pt.aitv.Beta6Test" time="0.005" />
+    <testcase name="brazil" classname="pt.aitv.Beta6Test" time="0.002" />
+    <testcase name="french" classname="pt.aitv.Beta6Test" time="0.004" />
+    <testcase name="german" classname="pt.aitv.Beta6Test" time="0.005" />
+    <testcase name="ads" classname="pt.aitv.Beta6Test" time="0.001" />
+    <testcase name="routines" classname="pt.aitv.Beta6Test" time="0.006" />
+    <testcase name="timeOfDay" classname="pt.aitv.Beta6Test" time="0.006" />
+    <testcase name="power" classname="pt.aitv.Beta6Test" time="0.013" />
+    <testcase name="locales" classname="pt.aitv.Beta6Test" time="0.0" />
+    <testcase name="keyboard" classname="pt.aitv.Beta6Test" time="0.0" />
+    <testcase name="portugal" classname="pt.aitv.Beta6Test" time="0.001" />
+    <testcase name="russian" classname="pt.aitv.Beta6Test" time="0.005" />
+    <testcase name="stopTimer" classname="pt.aitv.Beta6Test" time="0.002" />
+  </testsuite>
+  <testsuite name="pt.aitv.BetaIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:23" time="3.094">
+    <testcase name="alarmRestoredAndSentOnce" classname="pt.aitv.BetaIntegrationTest" time="0.159" />
+    <testcase name="alarmDisconnectAndCancel" classname="pt.aitv.BetaIntegrationTest" time="0.078" />
+    <testcase name="noPersonalDataInDiagnostic" classname="pt.aitv.BetaIntegrationTest" time="0.051" />
+    <testcase name="streamingTextAndFragmentedTool" classname="pt.aitv.BetaIntegrationTest" time="0.061" />
+    <testcase name="regionalOffersAndCache" classname="pt.aitv.BetaIntegrationTest" time="2.745" />
+  </testsuite>
+  <testsuite name="pt.aitv.BetaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:26" time="0.782">
+    <testcase name="plannerTiming" classname="pt.aitv.BetaTest" time="0.142" />
+    <testcase name="dedupAndCastRanges" classname="pt.aitv.BetaTest" time="0.009" />
+    <testcase name="metadataRetrieval" classname="pt.aitv.BetaTest" time="0.43" />
+    <testcase name="regressions" classname="pt.aitv.BetaTest" time="0.013" />
+    <testcase name="powerKeyGuard" classname="pt.aitv.BetaTest" time="0.186" />
+  </testsuite>
+  <testsuite name="pt.aitv.CatalogAgentTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:27" time="0.281">
+    <testcase name="compatibleWithGeneratedServerResponse" classname="pt.aitv.CatalogAgentTest" time="0.072" />
+    <testcase name="localMemorySurvivesSerialization" classname="pt.aitv.CatalogAgentTest" time="0.036" />
+    <testcase name="titleCannotAuthorizeCommands" classname="pt.aitv.CatalogAgentTest" time="0.087" />
+    <testcase name="rankedResultsReachModelAndSelectionStartsOnRequestOnly" classname="pt.aitv.CatalogAgentTest" time="0.085" />
+  </testsuite>
+  <testsuite name="pt.aitv.ClientIdentityTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:27" time="0.408">
+    <testcase name="mutualTlsAfterRestore" classname="pt.aitv.ClientIdentityTest" time="0.408" />
+  </testsuite>
+  <testsuite name="pt.aitv.CommerceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:28" time="0.371">
+    <testcase name="suggestions" classname="pt.aitv.CommerceTest" time="0.105" />
+    <testcase name="shortcutsPersist" classname="pt.aitv.CommerceTest" time="0.063" />
+    <testcase name="signedReceipts" classname="pt.aitv.CommerceTest" time="0.202" />
+  </testsuite>
+  <testsuite name="pt.aitv.FlowTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:28" time="3.824">
+    <testcase name="modelSelectsMovieWithVolume" classname="pt.aitv.FlowTest" time="2.389" />
+    <testcase name="apiOfflineExactAsumaAndNoBlindPlay" classname="pt.aitv.FlowTest" time="1.338" />
+    <testcase name="exactEpisodeFromModel" classname="pt.aitv.FlowTest" time="0.046" />
+    <testcase name="currentEpisodeNotSearchEvenIfModelMisreads" classname="pt.aitv.FlowTest" time="0.051" />
+  </testsuite>
+  <testsuite name="pt.aitv.LaunchTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:32" time="7.133">
+    <testcase name="sendAndOpenSuggestion" classname="pt.aitv.LaunchTest" time="6.944" />
+    <testcase name="oldHistoryAndNewProviderLabel" classname="pt.aitv.LaunchTest" time="0.189" />
+  </testsuite>
+  <testsuite name="pt.aitv.LayoutTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:39" time="13.674">
+    <testcase name="chatRecommendation" classname="pt.aitv.LayoutTest" time="0.465" />
+    <testcase name="shortcutsAndSettings" classname="pt.aitv.LayoutTest" time="0.651" />
+    <testcase name="catalogSetup" classname="pt.aitv.LayoutTest" time="1.252" />
+    <testcase name="catalogFlow" classname="pt.aitv.LayoutTest" time="0.876" />
+    <testcase name="localConversationAndUnavailableSkip" classname="pt.aitv.LayoutTest" time="0.387" />
+    <testcase name="dark" classname="pt.aitv.LayoutTest" time="0.247" />
+    <testcase name="tabs" classname="pt.aitv.LayoutTest" time="1.21" />
+    <testcase name="localesAndThemes" classname="pt.aitv.LayoutTest" time="7.231" />
+    <testcase name="episodeCandidates" classname="pt.aitv.LayoutTest" time="0.319" />
+    <testcase name="toolsAndModels" classname="pt.aitv.LayoutTest" time="0.373" />
+    <testcase name="formCannotOperateTV" classname="pt.aitv.LayoutTest" time="0.183" />
+    <testcase name="compact" classname="pt.aitv.LayoutTest" time="0.176" />
+    <testcase name="landscape" classname="pt.aitv.LayoutTest" time="0.171" />
+    <testcase name="controlFeedback" classname="pt.aitv.LayoutTest" time="0.129" />
+  </testsuite>
+  <testsuite name="pt.aitv.LibraryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:53" time="1.037">
+    <testcase name="unavailableDetailsKeepOverviewWithoutInventingLinks" classname="pt.aitv.LibraryTest" time="0.239" />
+    <testcase name="errorDoesNotEchoSecrets" classname="pt.aitv.LibraryTest" time="0.045" />
+    <testcase name="bearerScopedToSelectedServerAndCountry" classname="pt.aitv.LibraryTest" time="0.031" />
+    <testcase name="quotaStopsEnrichmentRatherThanPublishingPartialResponse" classname="pt.aitv.LibraryTest" time="0.229" />
+    <testcase name="maliciousLinksAndInvalidNumbersStripped" classname="pt.aitv.LibraryTest" time="0.03" />
+    <testcase name="incorrectCountryAndOversizedSnapshotRejected" classname="pt.aitv.LibraryTest" time="0.033" />
+    <testcase name="directMovieAndSeries" classname="pt.aitv.LibraryTest" time="0.232" />
+    <testcase name="cachePreservesRecentDataAndIsolatesCountries" classname="pt.aitv.LibraryTest" time="0.043" />
+    <testcase name="strictConfig" classname="pt.aitv.LibraryTest" time="0.038" />
+    <testcase name="dailyScheduleIsPersistedAndNeedsNetwork" classname="pt.aitv.LibraryTest" time="0.116" />
+  </testsuite>
+  <testsuite name="pt.aitv.PicksTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:54" time="0.107">
+    <testcase name="explicitTasteAffectsChoice" classname="pt.aitv.PicksTest" time="0.087" />
+    <testcase name="eventGoesToExactVideo" classname="pt.aitv.PicksTest" time="0.004" />
+    <testcase name="certaintyRequiresFeedback" classname="pt.aitv.PicksTest" time="0.013" />
+    <testcase name="strictFiltersOffline" classname="pt.aitv.PicksTest" time="0.001" />
+    <testcase name="signalsAcrossFeeds" classname="pt.aitv.PicksTest" time="0.002" />
+  </testsuite>
+  <testsuite name="pt.aitv.PlannerTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:54" time="0.01">
+    <testcase name="english" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="noPurchase" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="brasil" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="cancel" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="unsafeTime" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="search" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="relative" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="back" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="casualTitle" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="multi" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="pause" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="timer" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="title" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="shortSearch" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="request" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="currentEpisode" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="publicIp" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="combinedPlay" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="absolute" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="natural" classname="pt.aitv.PlannerTest" time="0.0" />
+    <testcase name="netflix" classname="pt.aitv.PlannerTest" time="0.001" />
+    <testcase name="noNegation" classname="pt.aitv.PlannerTest" time="0.0" />
+  </testsuite>
+  <testsuite name="pt.aitv.ProtocolTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:54" time="0.166">
+    <testcase name="pinDigest" classname="pt.aitv.ProtocolTest" time="0.162" />
+    <testcase name="handshake" classname="pt.aitv.ProtocolTest" time="0.003" />
+    <testcase name="receivedAndSent" classname="pt.aitv.ProtocolTest" time="0.001" />
+    <testcase name="rejectOversize" classname="pt.aitv.ProtocolTest" time="0.0" />
+  </testsuite>
+  <testsuite name="pt.aitv.RecommendationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:54" time="0.036">
+    <testcase name="shorthand" classname="pt.aitv.RecommendationTest" time="0.002" />
+    <testcase name="chooseWithoutPlayingAndFollowUp" classname="pt.aitv.RecommendationTest" time="0.011" />
+    <testcase name="catalogueIntegrity" classname="pt.aitv.RecommendationTest" time="0.005" />
+    <testcase name="noRandomEpisode" classname="pt.aitv.RecommendationTest" time="0.003" />
+    <testcase name="doNotPlay" classname="pt.aitv.RecommendationTest" time="0.003" />
+    <testcase name="asuma" classname="pt.aitv.RecommendationTest" time="0.0" />
+    <testcase name="movieAndVolume" classname="pt.aitv.RecommendationTest" time="0.004" />
+    <testcase name="asumaFollowUp" classname="pt.aitv.RecommendationTest" time="0.003" />
+    <testcase name="volumeRequests" classname="pt.aitv.RecommendationTest" time="0.002" />
+    <testcase name="retryOpensAlternateLink" classname="pt.aitv.RecommendationTest" time="0.002" />
+    <testcase name="noGuess" classname="pt.aitv.RecommendationTest" time="0.0" />
+  </testsuite>
+  <testsuite name="pt.aitv.SceneIndexTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-17T23:44:54" time="0.074">
+    <testcase name="ambiguousRequestsNeverAutoplay" classname="pt.aitv.SceneIndexTest" time="0.001" />
+    <testcase name="eventsAndTermsMatchThePackagedCatalogue" classname="pt.aitv.SceneIndexTest" time="0.013" />
+    <testcase name="resolvesEventsWithoutNeedingTheEpisodeNumber" classname="pt.aitv.SceneIndexTest" time="0.059" />
+    <testcase name="partialEvidenceIsOnlyASuggestion" classname="pt.aitv.SceneIndexTest" time="0.001" />
+  </testsuite>
+</testsuites>

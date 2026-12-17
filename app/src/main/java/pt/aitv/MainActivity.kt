@@ -31,21 +31,43 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 
 class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val vm: Assistant by viewModels()
+    private lateinit var store:Commerce
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { App(vm) }
+        Language.refresh(this)
+        if(savedInstanceState==null) navigate(intent)
+        store=Commerce(this)
+        setContent { App(vm,store) }
     }
-    override fun onStart() { super.onStart(); vm.foreground(true) }
+    override fun onNewIntent(intent:Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        navigate(intent)
+    }
+    private fun navigate(intent:Intent) {
+        QuickAccess.page(intent.action)?.let { vm.page=it }
+    }
+    override fun onStart() { super.onStart(); vm.foreground(true);store.refresh() }
+    override fun onDestroy() {store.close();super.onDestroy()}
     override fun onStop() { vm.foreground(false); super.onStop() }
 }
 
-@Composable fun App(vm: Assistant) {
+@Composable internal fun App(vm: Assistant,store:Commerce?=null) {
+    key(Language.tag) { Shell(vm,store) }
+}
+@Composable private fun Shell(vm:Assistant,store:Commerce?) {
     val page = vm.page
     val live by vm.state.collectAsState()
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    Palette.light = isSystemInDarkTheme().not()
+    Palette.light = when(Language.theme){1->true;2->false;else->!isSystemInDarkTheme()}
+    val window=(androidx.compose.ui.platform.LocalContext.current as? ComponentActivity)?.window
+    if(window!=null) SideEffect {
+        val bars=androidx.core.view.WindowCompat.getInsetsController(window,window.decorView)
+        bars.isAppearanceLightStatusBars=Palette.light
+        bars.isAppearanceLightNavigationBars=Palette.light
+    }
     fun closeDrawer() { scope.launch { drawer.close() } }
     BackHandler(drawer.isOpen) { closeDrawer() }
     fun back() { vm.page = if (page in listOf(Page.SETUP, Page.SEASON)) Page.LIBRARY else Page.CHAT }
@@ -67,27 +89,28 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 SideMenu(vm) { closeDrawer() }
             }
         }) {
-        Surface(color=night,contentColor=ink,modifier=Modifier.fillMaxSize()) {
+        Surface(color=night,contentColor=ink,modifier=Modifier.fillMaxSize().then(if(drawer.isOpen) Modifier.clearAndSetSemantics {} else Modifier)) {
             Box(Modifier.safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 Column(Modifier.widthIn(max=640.dp).fillMaxSize()) {
                     Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically) {
                         if(page==Page.CHAT) {
-                            CircleKey("menu","Menu") { focus.clearFocus();scope.launch { drawer.open() } }
+                            CircleKey("menu",tr(R.string.msg_menu_77)) { focus.clearFocus();scope.launch { drawer.open() } }
                             Text("TVAI",fontWeight=FontWeight.Bold,fontSize=20.sp)
-                            Row(Modifier.weight(1f).padding(horizontal=10.dp).heightIn(min=44.dp).clip(CircleShape)
+                            Row(Modifier.weight(1f).padding(horizontal=10.dp).heightIn(min=48.dp).clip(CircleShape)
                                 .clickable { vm.page=Page.DEVICES },verticalAlignment=Alignment.CenterVertically,
                                 horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally)) {
-                                Glyph("tv",if(live.ready) mint else soft,16)
-                                Text(vm.tv?.name?:"Ligar televisão",Modifier.weight(1f,false),maxLines=1,overflow=TextOverflow.Ellipsis,
+                                val indicator by androidx.compose.animation.animateColorAsState(if(live.ready) mint else soft,label="connection")
+                                Glyph("tv",indicator,16,label=if(live.ready) tr(R.string.msg_ligacao_confirmada_738) else tr(R.string.msg_sem_ligacao_620))
+                                Text(vm.tv?.name?:tr(R.string.msg_ligar_televisao_79),Modifier.weight(1f,false),maxLines=1,overflow=TextOverflow.Ellipsis,
                                     fontSize=13.sp,color=if(live.ready) mint else soft)
                                 Glyph("chevron",soft,14)
                             }
-                            if(vm.timer.at>0) CircleKey("clock","Temporizador",tint=mint,diameter=40){vm.page=Page.TIMER}
-                            CircleKey("edit","Nova conversa") { vm.openChat() }
+                            if(vm.timer.at>0) CircleKey("clock",tr(R.string.msg_temporizador_8),tint=mint,diameter=40){vm.page=Page.TIMER}
+                            CircleKey("edit",tr(R.string.msg_nova_conversa_80)) { vm.openChat() }
                         } else {
-                            CircleKey("back","Voltar à conversa") { back() }
+                            CircleKey("back",tr(R.string.msg_voltar_a_conversa_81)) { back() }
                             Text(page.label,Modifier.weight(1f),fontSize=19.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
-                            if (page == Page.LIBRARY) CircleKey("gear","Configurar catálogo") { vm.page=Page.SETUP }
+                            if (page == Page.LIBRARY) CircleKey("gear",tr(R.string.msg_configurar_catalogo_82)) { vm.page=Page.SETUP }
                             else Spacer(Modifier.size(48.dp))
                         }
                     }
@@ -98,7 +121,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             Page.SETUP -> CatalogSettings(vm)
                             Page.DEVICES -> Devices(vm)
                             Page.SETTINGS -> SettingsScreen(vm)
-                            Page.HISTORY -> History(vm)
+                            Page.HISTORY -> Column {Box(Modifier.weight(1f)){History(vm)};HistoryBanner(store)}
+                            Page.PREMIUM -> Premium(store)
+                            Page.SHORTCUTS,Page.PICKS,Page.TOOLS,Page.MOVIE,Page.ROUTINES,Page.POWER,Page.TOUCH,Page.SCENES -> QuickTools(vm,live)
                             Page.REMOTE -> Remote(vm,live)
                             Page.TIMER -> Timers(vm)
                             else -> ToolsPage(vm)
@@ -110,7 +135,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
         }
         }
-        if (vm.asking) Confirm("Enviar OK à televisão?","Verifique a seleção na TV. OK pode confirmar uma compra, instalação ou alteração.",{ vm.answer(false) }) { vm.answer(true) }
+        if (vm.asking) Confirm(tr(R.string.msg_enviar_ok_a_televisao_83),tr(R.string.msg_verifique_a_selecao_na_tv_ok_pode_co_84),{ vm.answer(false) }) { vm.answer(true) }
         if (vm.pairing != null) PinDialog(vm)
     }
 }
@@ -119,7 +144,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
         CircularProgressIndicator(Modifier.size(17.dp),strokeWidth=2.dp)
         Text(vm.busy,Modifier.padding(start=12.dp).weight(1f),fontSize=14.sp,color=lilac)
-        TextButton(onClick=vm::cancel) { Text("Cancelar") }
+        TextButton(onClick=vm::cancel) { Text(tr(R.string.msg_cancelar_85)) }
     }
 }
 
@@ -135,9 +160,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     fun speak() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_PROMPT,"Diga um comando para a TV")
+            .putExtra(RecognizerIntent.EXTRA_PROMPT,tr(R.string.msg_diga_um_comando_para_a_tv_86))
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE,Language.voice.ifBlank{Language.tag})
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true)
-        runCatching { voice.launch(intent) }.onFailure { vm.notice = "Reconhecimento de voz indisponível neste dispositivo." }
+        runCatching { voice.launch(intent) }.onFailure { vm.notice = tr(R.string.msg_reconhecimento_de_voz_indisponivel_n_87) }
     }
     fun send() {
         if (vm.draft.isBlank() || vm.busy.isNotEmpty()) return
@@ -147,42 +173,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             if (lines.isEmpty()) {
-                val compact = maxHeight < 485.dp
-                val narrow = maxWidth < 365.dp
-                val height = maxHeight
-                val short = height < 350.dp
-                val landscape = height < 238.dp
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min=height)
-                    .padding(horizontal=if (narrow) 16.dp else 23.dp,vertical=if (short) 4.dp else 10.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    if (landscape) {
-                        Row(verticalAlignment=Alignment.CenterVertically) {
-                            if (!narrow && height >= 84.dp) Hero(true)
-                            Column {
-                                Text("O que vamos ver?",style=heroFont,fontSize=22.sp,lineHeight=27.sp)
-                                if (height >= 64.dp) Text("Escreva ou diga um comando.",fontSize=14.sp,color=soft)
-                            }
-                        }
-                    } else {
-                        if (!short && !keyboard) {
-                            Hero(compact)
-                            Spacer(Modifier.height(if (compact) 5.dp else 14.dp))
-                        }
-                        Text("O que vamos ver?",style=heroFont,fontSize=if (compact) 25.sp else 30.sp,
-                            lineHeight=if (compact) 31.sp else 36.sp,textAlign=TextAlign.Center)
-                        if (height > 275.dp) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(if (narrow) "Escreva ou diga um comando." else "Escreva ou diga um comando para a TV.",
-                                color=soft,fontSize=if (compact) 14.sp else 15.sp,lineHeight=20.sp,textAlign=TextAlign.Center)
-                        }
-                        if (!keyboard) {
-                            Spacer(Modifier.height(if (short) 10.dp else if (compact) 19.dp else 34.dp))
-                            Suggest("netflix","Abre a Netflix",compact) { vm.draft = it }
-                            Suggest("movie",if (narrow) "Escolhe um filme" else "Escolhe um filme para mim",compact) { vm.draft = "Abre a Netflix e escolhe um filme pra mim" }
-                            Suggest("moon",if (narrow) "Desliga em 30 minutos" else "Desliga daqui a 30 minutos",compact) { vm.draft = it }
-                        }
-                    }
-                }
+                val live by vm.state.collectAsState()
+                Home(vm,live)
             } else {
                 val list = rememberLazyListState()
                 LaunchedEffect(lines.lastOrNull(),keyboard,vm.partial) { list.scrollToItem(if(vm.partial.isEmpty()) lines.lastIndex else lines.size) }
@@ -202,23 +194,23 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                     val title = vm.current.title
                                     val movie = remember(title,vm.snapshot,vm.results) { if (title.isBlank()) null else vm.picks.find(title) }
                                     val episode = if (title.isNotEmpty()) Catalogue.episode(title) else null
-                                    val ask = line.text.contains("Diga «abre esse»") || line.text.contains("Pode dizer «abre esse»")
+                                    val ask = episode!=null && line.text.endsWith(tr(R.string.msg_info_ndiga_abre_esse_para_ver_393,""))
                                     if(vm.events.isNotEmpty()) vm.events.forEach { EventChoice(vm,it) }
                                     else if (movie != null || episode != null) {
                                         if(movie!=null) PickCard(vm,movie)
                                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top=6.dp),
                                             horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                            if (ask && movie==null) AssistChip(onClick={ vm.submit("Abre esse") },label={ Text("Abrir na TV") })
+                                            if (ask && movie==null) AssistChip(onClick={ vm.submit("Abre esse",display=tr(R.string.msg_abrir_na_tv_100)) },label={ Text(tr(R.string.msg_abrir_na_tv_100)) })
                                             if (movie != null) {
                                                 val series = movie.kind == "tv"
-                                                AssistChip(onClick={ vm.submit(if (series) "Sugere outra série" else "Sugere outro filme") },
-                                                    label={ Text(if (series) "Outra série" else "Outro filme") })
+                                                AssistChip(onClick={ vm.submit(if (series) "Sugere outra série" else "Sugere outro filme",display=if(series) tr(R.string.msg_outra_serie_101) else tr(R.string.msg_outro_filme_102)) },
+                                                    label={ Text(if (series) tr(R.string.msg_outra_serie_101) else tr(R.string.msg_outro_filme_102)) })
                                                 AssistChip(onClick={ vm.updateTaste(vm.taste.like(movie)) },
-                                                    label={ Text(if (movie.preferenceId in vm.taste.likes) "Favorito ✓" else "Favoritar") })
+                                                    label={ Text(if (movie.preferenceId in vm.taste.likes) tr(R.string.msg_favorito_103) else tr(R.string.msg_favoritar_104)) })
                                             }
                                             if (episode != null && !ask) {
-                                                AssistChip(onClick={ vm.submit("Tenta de novo") },label={ Text("Tentar outra ligação") })
-                                                AssistChip(onClick={ vm.submit("Próximo episódio") },label={ Text("Próximo") })
+                                                AssistChip(onClick={ vm.submit("Tenta de novo",display=tr(R.string.msg_tentar_outra_ligacao_106)) },label={ Text(tr(R.string.msg_tentar_outra_ligacao_106)) })
+                                                AssistChip(onClick={ vm.submit("Próximo episódio",display=tr(R.string.msg_proximo_episodio_107)) },label={ Text(tr(R.string.msg_proximo_108)) })
                                             }
                                         }
                                     }
@@ -234,28 +226,19 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=14.dp).clip(RoundedCornerShape(31.dp))
             .background(panel).border(1.dp,edge,RoundedCornerShape(31.dp)).padding(8.dp),
             verticalAlignment=Alignment.CenterVertically) {
-            CircleKey("plus","Anexos",diameter=42) { focus.clearFocus();attachments=true }
+            CircleKey("plus",tr(R.string.msg_anexos_109),diameter=42) { focus.clearFocus();attachments=true }
             BasicTextField(vm.draft,{ vm.draft = it.take(1000) },Modifier.weight(1f).padding(start=12.dp,end=8.dp),
                 textStyle=TextStyle(color=ink,fontSize=16.sp,lineHeight=22.sp),cursorBrush=SolidColor(lilac),
                 maxLines=4,keyboardOptions=KeyboardOptions(imeAction=ImeAction.Send),
                 keyboardActions=KeyboardActions(onSend={ send() }),
                 decorationBox={ inner ->
-                    Box { if (vm.draft.isEmpty()) Text("Pergunte ao TVAI",fontSize=16.sp,color=soft); inner() }
+                    Box { if (vm.draft.isEmpty()) Text(tr(R.string.msg_pergunte_ao_tvai_110),fontSize=16.sp,color=soft); inner() }
                 })
             when {
-                vm.busy.isNotBlank() -> CircleKey("stop","Parar",lilac,night,46) { vm.cancel() }
-                vm.draft.isNotBlank() -> CircleKey("send","Enviar",lilac,night,46) { send() }
-                else -> CircleKey("mic","Ditar comando",lilac,night,46) { speak() }
+                vm.busy.isNotBlank() -> CircleKey("stop",tr(R.string.msg_parar_111),lilac,night,46) { vm.cancel() }
+                vm.draft.isNotBlank() -> CircleKey("send",tr(R.string.msg_enviar_112),lilac,night,46) { send() }
+                else -> CircleKey("mic",tr(R.string.msg_ditar_comando_113),lilac,night,46) { speak() }
             }
         }
-    }
-}
-@Composable private fun Suggest(id: String, text: String, compact: Boolean, click: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical=5.dp).clip(cardShape).background(night)
-        .border(1.dp,edge,cardShape).clickable { click(text) }
-        .padding(horizontal=14.dp,vertical=if (compact) 9.dp else 13.dp),verticalAlignment=Alignment.CenterVertically) {
-        Glyph(when(id) { "movie" -> "play"; "netflix" -> "tv"; else -> id },lilac,20)
-        Text(text,Modifier.weight(1f).padding(horizontal=if (compact) 9.dp else 12.dp),fontSize=if (compact) 14.sp else 15.sp,lineHeight=20.sp,fontWeight=FontWeight.Medium)
-        Glyph("diagonal",soft,18)
     }
 }

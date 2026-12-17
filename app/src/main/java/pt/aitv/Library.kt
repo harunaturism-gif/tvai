@@ -72,7 +72,7 @@ object Library {
 
     @Synchronized fun save(context: Context, config: LibraryConfig) {
         require(config.valid() || (config.countryValid() && config.base.isEmpty() && config.token.isEmpty())) {
-            "Verifique o país, o endereço HTTPS e o token de acesso."
+            tr(R.string.msg_verifique_o_pais_o_endereco_https_e_373)
         }
         try {
             if (config != this.config(context)) {
@@ -81,7 +81,7 @@ object Library {
                     .put("base",config.base).put("token",config.token).toString())
             }
         } catch (_: Exception) {
-            throw LibraryFailure("Não foi possível guardar a configuração com segurança.")
+            throw LibraryFailure(tr(R.string.msg_nao_foi_possivel_guardar_a_configura_65))
         }
         schedule(context)
     }
@@ -95,7 +95,7 @@ object Library {
         }
         if (jobs.getPendingJob(JOB_ID) != null) return
         if (jobs.schedule(dailyJob(context)) != JobScheduler.RESULT_SUCCESS)
-            throw LibraryFailure("O Android não autorizou a atualização diária.")
+            throw LibraryFailure(tr(R.string.msg_o_android_nao_autorizou_a_atualizaca_374))
     }
 
     internal fun dailyJob(context: Context): JobInfo =
@@ -119,14 +119,14 @@ object Library {
 
     // An in-flight job must never replace a newly selected country's cache.
     @Synchronized private fun commit(context: Context, cfg: LibraryConfig, data: LibrarySnapshot) {
-        if (config(context) != cfg) throw LibraryFailure("A configuração mudou. Atualize novamente.")
+        if (config(context) != cfg) throw LibraryFailure(tr(R.string.msg_a_configuracao_mudou_atualize_novame_375))
         writeCache(cache(context),data)
     }
 
     internal fun writeCache(file: AtomicFile, data: LibrarySnapshot) {
         val previous = readCache(file,data.country)
         if (data.updatedAt < previous.updatedAt)
-            throw LibraryFailure("O servidor devolveu uma versão antiga. Mantive a última atualização.")
+            throw LibraryFailure(tr(R.string.msg_o_servidor_devolveu_uma_versao_antig_376))
         val bytes = encode(data).toString().toByteArray()
         require(bytes.size <= MAX_BYTES)
         val stream = file.startWrite()
@@ -135,7 +135,7 @@ object Library {
             file.finishWrite(stream)
         } catch (_: Exception) {
             file.failWrite(stream)
-            throw LibraryFailure("Não consegui guardar o catálogo no dispositivo.")
+            throw LibraryFailure(tr(R.string.msg_nao_consegui_guardar_o_catalogo_no_d_377))
         }
     }
 
@@ -146,22 +146,22 @@ object Library {
             ensureActive()
             try { commit(context,cfg,snapshot) }
             catch (e: LibraryFailure) { throw e }
-            catch (_: Exception) { throw LibraryFailure("Não consegui guardar o catálogo no dispositivo.") }
+            catch (_: Exception) { throw LibraryFailure(tr(R.string.msg_nao_consegui_guardar_o_catalogo_no_d_377)) }
             snapshot
         }
     }
 
     internal suspend fun download(cfg: LibraryConfig, client: OkHttpClient): LibrarySnapshot {
-        if (!cfg.valid()) throw LibraryFailure("Configure o país, o servidor e o token do catálogo.")
+        if (!cfg.valid()) throw LibraryFailure(tr(R.string.msg_configure_o_pais_o_servidor_e_o_toke_378))
         return try {
             val base = cfg.base.trimEnd('/')
             if (base == TMDB_BASE) direct(cfg,client)
             else decode(fetch("$base/catalog?country=${cfg.country}",cfg.token,client),cfg.country)
         } catch (e: CancellationException) { throw e }
         catch (e: LibraryFailure) { throw e }
-        catch (_: javax.net.ssl.SSLException) { throw LibraryFailure("Falhou a ligação segura ao catálogo.") }
-        catch (_: IOException) { throw LibraryFailure("Não consegui contactar o catálogo. Verifique a rede e o endereço.") }
-        catch (_: Exception) { throw LibraryFailure("O catálogo recebido é inválido ou de outro país.") }
+        catch (_: javax.net.ssl.SSLException) { throw LibraryFailure(tr(R.string.msg_falhou_a_ligacao_segura_ao_catalogo_379)) }
+        catch (_: IOException) { throw LibraryFailure(tr(R.string.msg_nao_consegui_contactar_o_catalogo_ve_380)) }
+        catch (_: Exception) { throw LibraryFailure(tr(R.string.msg_o_catalogo_recebido_e_invalido_ou_de_381)) }
     }
 
     internal suspend fun query(url:String,token:String) = fetch(url,token,http)
@@ -177,10 +177,10 @@ object Library {
                     continuation.resumeWith(runCatching {
                         response.use {
                             if (!it.isSuccessful) throw LibraryFailure(when(it.code) {
-                                401,403 -> "O catálogo recusou o token. Verifique a autorização."
-                                429 -> "Limite de consultas ao catálogo atingido. Tente mais tarde."
-                                400,404,422 -> "Verifique o país e o endereço do catálogo."
-                                else -> "Catálogo indisponível (HTTP ${it.code})."
+                                401,403 -> tr(R.string.msg_o_catalogo_recusou_o_token_verifique_382)
+                                429 -> tr(R.string.msg_limite_de_consultas_ao_catalogo_atin_383)
+                                400,404,422 -> tr(R.string.msg_verifique_o_pais_e_o_endereco_do_cat_384)
+                                else -> tr(R.string.msg_catalogo_indisponivel_http_it_code_385, it.code)
                             },it.code)
                             val body = it.peekBody(MAX_BYTES + 1L)
                             require(body.contentLength() <= MAX_BYTES)
@@ -288,11 +288,7 @@ object Library {
     // One discover page per kind, bounded concurrency and optional details. A failed
     // discover request aborts the whole snapshot, preserving the previous version.
     private suspend fun direct(cfg: LibraryConfig, client: OkHttpClient): LibrarySnapshot = coroutineScope {
-        val language = when (cfg.country) {
-            "BR" -> "pt-BR"
-            "PT" -> "pt-PT"
-            else -> "en-US"
-        }
+        val language = Language.tag
         val candidates = listOf("movie","tv").map { kind ->
             async {
                 val url = "$TMDB_BASE/discover/$kind?language=$language&watch_region=${cfg.country}" +

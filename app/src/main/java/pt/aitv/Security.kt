@@ -19,6 +19,7 @@ import javax.security.auth.x500.X500Principal
 class TvApplication : android.app.Application() {
     override fun onCreate() {
         super.onCreate()
+        Language.refresh(this)
         Identity.vault = Vault(this)
         Identity.networks = getSystemService(android.net.ConnectivityManager::class.java)
     }
@@ -39,12 +40,12 @@ internal object Identity {
     var networks: android.net.ConnectivityManager? = null
     @Suppress("DEPRECATION")
     private fun localSocket(ip: InetAddress): Socket {
-        val cm = networks ?: error("Wi-Fi indisponível")
+        val cm = networks ?: error(tr(R.string.msg_wi_fi_indisponivel_489))
         val net = cm.allNetworks.firstOrNull { n ->
             cm.getNetworkCapabilities(n)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true &&
                 cm.getLinkProperties(n)?.routes?.any { !it.isDefaultRoute && it.matches(ip) } == true
         }
-        return net?.socketFactory?.createSocket() ?: error("TV fora da rede Wi-Fi")
+        return net?.socketFactory?.createSocket() ?: error(tr(R.string.msg_tv_fora_da_rede_wi_fi_553))
     }
     private const val ALIAS = "aitv-remote-v2"
     val pair by lazy {
@@ -82,7 +83,7 @@ internal object Identity {
                 // Initial trust is established by the on-screen Polo code. Every later
                 // connection must present the very same public key, even after DHCP.
                 if (chain.isEmpty() || (!pairing && fingerprint(chain[0]) != tv.pin))
-                    throw CertificateException("Identidade da TV alterada")
+                    throw CertificateException(tr(R.string.msg_identidade_da_tv_alterada_554))
             }
         }
         stage("Identidade Android Keystore")

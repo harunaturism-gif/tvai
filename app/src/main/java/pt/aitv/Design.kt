@@ -37,6 +37,10 @@ val cardShape = RoundedCornerShape(18.dp)
 val heroFont get()= TextStyle(fontWeight=FontWeight.Bold,letterSpacing=(-0.8).sp,color=ink)
 
 private val artwork = mapOf(
+    "touch" to "M8 13V5A2 2 0 0 1 12 5V11V9A2 2 0 0 1 16 9V12V11A2 2 0 0 1 20 11V16Q20 21 15 21H11L4 14Q3 10 8 13",
+    "star" to "M12 3L15 9L22 10L17 15L18 22L12 19L6 22L7 15L2 10L9 9Z",
+    "layers" to "M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17",
+    "search" to "M17 10A7 7 0 1 0 3 10A7 7 0 1 0 17 10M15 15L21 21",
     "library" to "M3 4H10V12H3Z M14 4H21V9H14Z M3 16H10V20H3Z M14 13H21V20H14Z",
     "menu" to "M3 6H21 M3 12H16 M3 18H21",
     "history" to "M3 4V10H9 M3.5 9.5A9 9 0 1 1 4 16 M12 7V12L15.5 14",

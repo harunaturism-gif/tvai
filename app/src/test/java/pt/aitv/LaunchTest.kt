@@ -12,7 +12,7 @@ import org.robolectric.annotation.GraphicsMode
  * There is no paired television or configured API in this test. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@TestSdk(sdk=[34],qualifiers="w390dp-h844dp-port-xhdpi")
+@TestSdk(sdk=[34],qualifiers="pt-rPT-w390dp-h844dp-port-xhdpi")
 class LaunchTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 

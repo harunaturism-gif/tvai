@@ -1,0 +1,32 @@
+Planner JVM n=250 p50=240 us p95=352 us
+Abre o episódio em que Naruto enfrenta Pain. → Naruto Shippuden · #164 · 2010 / ep. 23 · Danger! Sage Mode Limit Reached | posição 1
+Naruto regressa para defender a vila contra Pain → Naruto Shippuden · #163 · 2010 / ep. 22 · Explode! Sage Mode | posição 1
+Quero ver a luta do Rock Lee contra Gaara. → Naruto · #48 · 2003 / ep. 35 · Gaara vs. Rock Lee: The Power of Youth Explodes! | posição 1
+Abre o episódio em que o Walter White diz I am the one who knocks. → Breaking Bad · #39 · T4E6 · Cornered | posição 1
+Coloca o episódio em que o Asuma morre → Naruto Shippuden · #80 · 2008 / ep. 39 · Last Words | posição 1
+Leonard buys a time machine from a movie → The Big Bang Theory · #14 · T1E14 · The Nerdvana Annihilation | posição 1
+Penny tries online gaming → The Big Bang Theory · #20 · T2E3 · The Barbarian Sublimation | posição 1
+Sheldon refuses to drive intervention → The Big Bang Theory · #22 · T2E5 · The Euclid Alternative | posição 1
+Physics bowl Sheldon → The Big Bang Theory · #13 · T1E13 · The Bat Jar Conjecture | posição 1
+Koothrappali blind date → The Big Bang Theory · #8 · T1E8 · The Grasshopper Experiment | posição 1
+Sheldon gets sick and Leonard avoids him → The Big Bang Theory · #11 · T1E11 · The Pancake Batter Anomaly | posição 1
+The Mandalorian helps a rookie bounty hunter → The Mandalorian · #5 · T1E5 · Chapter 5: The Gunslinger | posição 1
+Grogu explores a ruined planet → The Mandalorian · #18 · T3E2 · Chapter 18: The Mines of Mandalore | posição 1
+Ahsoka Tano on Corvus → The Mandalorian · #13 · T2E5 · Chapter 13: The Jedi | posição 1
+Former imperials get amnesty → The Mandalorian · #19 · T3E3 · Chapter 19: The Convert | posição 1
+Mandalorian child travels to ancient site → The Mandalorian · #14 · T2E6 · Chapter 14: The Tragedy | posição 1
+Mandalorian hidden covert → The Mandalorian · #20 · T3E4 · Chapter 20: The Foundling | posição 1
+The Boys starlight visits Sage Grove → The Boys · #14 · T2E6 · The Bloody Doors Off | posição 1
+Hughie and Annie argument Frenchie captured → The Boys · #8 · T1E8 · You Found Me | posição 1
+Homelander Believe Expo speech → The Boys · #5 · T1E5 · Good for the Soul | posição 1
+The Boys invitation to herogasm → The Boys · #22 · T3E6 · Herogasm | posição 1
+Westworld maeve finds felix and sylvester → Westworld · #13 · T2E3 · Virtù e Fortuna | posição 1
+Westworld rescue team finds Bernard → Westworld · #11 · T2E1 · Journey Into Night | posição 1
+Akecheta finds the door → Westworld · #20 · T2E10 · The Passenger | posição 1
+Westworld william visits father in law → Westworld · #14 · T2E4 · The Riddle of the Sphinx | posição 1
+King Robert summons Eddard Stark → Game of Thrones · #1 · T1E1 · Winter is Coming | posição 1
+Catelyn tries to broker peace with Stannis and Renly → Game of Thrones · #14 · T2E4 · Garden of Bones | posição 1
+Theon holds fort Arya debt with Jaqen → Game of Thrones · #18 · T2E8 · The Prince of Winterfell | posição 1
+Tyrion joins his father army → Game of Thrones · #8 · T1E8 · The Pointy End | posição 1
+Sansa says too much and Shae asks Tyrion for a favor → Game of Thrones · #22 · T3E2 · Dark Wings, Dark Words | posição 1
+Top1=30 Top5=30 n=30

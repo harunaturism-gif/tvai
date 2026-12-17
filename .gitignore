@@ -12,3 +12,5 @@ build/
 *.pem
 *.p12
 *.key
+
+*.aab

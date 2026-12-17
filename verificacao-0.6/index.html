@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TVAI 0.6 · Galeria de testes</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}
+body{max-width:1120px;margin:auto;padding:20px}h1{letter-spacing:-.04em}
+a{color:inherit}nav{display:flex;flex-wrap:wrap;gap:16px}
+select{font:inherit;border:1px solid #8889;border-radius:12px;padding:8px;margin:6px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px}
+figure{margin:0}img{border:1px solid #8885;border-radius:19px;width:100%;height:auto}figcaption{font-weight:600;margin:12px 0}
+</style>
+<h1>TVAI · Beta 0.6</h1>
+<p>Capturas do Compose em Robolectric, API 34. Os dados e a sessão de TV são de teste. Selecione uma imagem para a abrir em tamanho real.</p>
+<nav><a href="testes/android.xml">Testes Android</a><a href="testes/servidor.txt">Servidor</a><a href="testes/episodios.txt">Episódios</a><a href="testes/apk.txt">APK</a><a href="testes/aab.txt">AAB</a></nav>
+<p><label>Idioma <select id="lang"><option>pt-PT</option><option>pt-BR</option><option>en</option><option>es</option><option>fr</option><option>de</option><option>ru</option></select></label>
+<label>Tema <select id="theme"><option value="dark">Escuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label></p>
+<main id="matrix"></main>
+<h2>Outros ecrãs e formatos</h2>
+<main id="other"></main>
+<script>
+const byId=id=>document.getElementById(id);
+function fill(el,items,prefix=''){
+ el.replaceChildren();
+ for(const [file,title] of Object.entries(items)){
+  const figure=document.createElement('figure'),label=document.createElement('figcaption'),link=document.createElement('a'),img=document.createElement('img');
+  label.textContent=title;
+  link.href=img.src='layout/'+prefix+file+'.png';
+  img.alt=title;img.loading='lazy';
+  link.append(img);figure.append(label,link);el.append(figure);
+ }
+}
+function refresh(){fill(byId('matrix'),{home:'Início',timer:'Temporizador',premium:'Premium'},byId('lang').value+'-'+byId('theme').value+'-')}
+for(const id of ['lang','theme'])byId(id).onchange=refresh;
+refresh();
+fill(byId('other'),{chat:'Início',dark:'Sistema escuro',compact:'Compacto',landscape:'Horizontal',drawer:'Menu',devices:'Televisões',remote:'Comando',timer:'Temporizador',keyboard:'Teclado',settings:'Definições',local:'Modelos locais',preferences:'Preferências',catalog:'Catálogo','catalog-settings':'Configurar catálogo',movie:'Recomendação',episodes:'Episódios','pt-PT-dark-tools':'Ferramentas','pt-PT-dark-shortcuts':'Atalhos','pt-PT-dark-routines':'Rotinas','pt-PT-dark-movie':'Modo cinema','pt-PT-dark-power':'Energia','pt-PT-dark-touch':'Gestos','pt-PT-dark-picks':'Recomendações','pt-PT-dark-scenes':'Pesquisa por cena','pt-PT-dark-cast':'Cast'})
+</script>
+</html>

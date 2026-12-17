@@ -156,13 +156,13 @@ class Picks(val snapshot: LibrarySnapshot? = null, val taste: Taste = Taste(),va
     }
     fun describe(item: LibraryItem): String {
         val meta = listOfNotNull(
-            if (item.kind == "tv") "Série" else "Filme",
+            if (item.kind == "tv") tr(R.string.msg_serie_287) else tr(R.string.msg_filme_288),
             item.year.takeIf { it > 0 }?.toString(),
             item.minutes.takeIf { it > 0 }?.let { if (item.kind == "tv") "$it min / ep." else "$it min" },
             item.rating.takeIf { it > 0 }?.let { "TMDB %.1f/10".format(it) },
-            snapshot?.takeIf { synced }?.let { item.where()+" · "+it.country+(if (stale) " · Dados antigos" else "") } ?: "Disponibilidade regional por confirmar"
+            snapshot?.takeIf { synced }?.let { item.where()+" · "+it.country+(if (stale) tr(R.string.msg_dados_antigos_443) else "") } ?: tr(R.string.msg_disponibilidade_regional_por_confirm_444)
         ).joinToString(" · ")
-        return listOf("Sugiro «"+item.title+"».",meta,item.overview.take(330).let {
+        return listOf(tr(R.string.msg_sugiro_445)+item.title+"».",meta,item.overview.take(330).let {
             if (item.overview.length > 330) it.substringBeforeLast(' ')+"…" else it
         }).filter { it.isNotBlank() }.joinToString("\n")
     }

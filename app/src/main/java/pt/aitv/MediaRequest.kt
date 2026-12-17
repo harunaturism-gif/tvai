@@ -54,8 +54,8 @@ internal class MediaRequest(val text: String, val previous: String) {
         return Catalogue.resolve(show,t,number)
     }
     fun episodeQuestion(): String = when {
-        series == null -> "De que série é o episódio? Pode indicar o nome, a temporada e o episódio?"
-        season == null && number != null && series != "Naruto Shippuden" -> "De que temporada de $series é o episódio $number?"
-        else -> "Não encontrei uma ligação confirmada para esse episódio de $series. Não iniciei outro por engano."
+        series == null -> tr(R.string.msg_de_que_serie_e_o_episodio_pode_indic_386)
+        season == null && number != null && series != "Naruto Shippuden" -> tr(R.string.msg_de_que_temporada_de_series_e_o_episo_387, series, number)
+        else -> tr(R.string.msg_nao_encontrei_uma_ligacao_confirmada_388, series)
     }
 }

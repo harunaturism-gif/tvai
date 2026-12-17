@@ -33,6 +33,6 @@ object Routing {
     }
     fun seen(text:String)=Regex("""\b(ja (?:vi|assisti|vimos)|already (?:seen|watched)|i saw (?:it|that))\b""").containsMatchIn(plain(text))
     fun again(text:String)=seen(text) || Regex("""\b(nao gostei|outr[oa]|another|didn't like it|diferente)\b""").containsMatchIn(plain(text))
-    fun safeSkip(recap:Boolean) = if (recap) "Não consigo detetar o botão de saltar o resumo pelo Wi-Fi. Se estiver selecionado, confirme com OK no comando."
-        else "Não consigo detetar o botão de saltar a introdução pelo Wi-Fi. Se estiver selecionado, confirme com OK no comando."
+    fun safeSkip(recap:Boolean) = if (recap) tr(R.string.msg_nao_consigo_detetar_o_botao_de_salta_558)
+        else tr(R.string.msg_nao_consigo_detetar_o_botao_de_salta_559)
 }

@@ -10,6 +10,7 @@ import java.security.spec.RSAPublicKeySpec
 
 // Reference packets serialized independently with androidtvremote2 0.3.3.
 class ProtocolTest {
+    init { JvmStrings.load() }
     private fun hex(s: String) = s.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
     @Test fun receivedAndSent() {
         var sent = byteArrayOf()

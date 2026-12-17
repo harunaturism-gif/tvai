@@ -36,7 +36,7 @@ internal class LocalMedia(ctx: Context, private val file: File, val mime: String
     private val cm = ctx.getSystemService(ConnectivityManager::class.java)
     @Suppress("DEPRECATION")
     private val wifi = cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true }
-        ?: error("Wi-Fi indisponível")
+        ?: error(tr(R.string.msg_wi_fi_indisponivel_489))
     private val address = cm.getLinkProperties(wifi)!!.linkAddresses.map { it.address }
         .first { it is Inet4Address && it.isSiteLocalAddress }
     private val path = "/"+UUID.randomUUID()
@@ -95,7 +95,7 @@ internal class LocalMedia(ctx: Context, private val file: File, val mime: String
 
 internal class Casting(private val context: Context) {
     var manager by mutableStateOf<SessionManager?>(null)
-    var message by mutableStateOf("A preparar Google Cast…")
+    var message by mutableStateOf(tr(R.string.msg_a_preparar_google_cast_500))
     var ready by mutableStateOf(false)
     var label by mutableStateOf("")
     private var serving: LocalMedia?=null
@@ -107,19 +107,19 @@ internal class Casting(private val context: Context) {
         override fun onSessionEnded(s:CastSession,e:Int) = ended()
         override fun onSessionStartFailed(s:CastSession,e:Int) = ended()
         override fun onSessionResumeFailed(s:CastSession,e:Int) = ended()
-        override fun onSessionStarting(s:CastSession) { message="A ligar ao recetor…" }
+        override fun onSessionStarting(s:CastSession) { message=tr(R.string.msg_a_ligar_ao_recetor_501) }
         override fun onSessionResuming(s:CastSession,id:String) = Unit
         override fun onSessionEnding(s:CastSession) = Unit
-        override fun onSessionSuspended(s:CastSession,e:Int) {ready=false;message="Sessão interrompida."}
+        override fun onSessionSuspended(s:CastSession,e:Int) {ready=false;message=tr(R.string.msg_sessao_interrompida_502)}
     }
     private fun connected(s:CastSession) {
         ready=s.isConnected
-        message=if (ready) "Ligado a "+s.castDevice?.friendlyName else "A aguardar o recetor."
+        message=if (ready) tr(R.string.msg_ligado_a_503)+s.castDevice?.friendlyName else tr(R.string.msg_a_aguardar_o_recetor_504)
     }
     private fun ended() {
         ready=false
         serving?.close(); serving=null; label=""
-        message="Sem sessão. Selecione um recetor Cast na mesma rede Wi-Fi."
+        message=tr(R.string.msg_sem_sessao_selecione_um_recetor_cast_505)
     }
     fun init() {
         if (started || closed) return
@@ -134,16 +134,16 @@ internal class Casting(private val context: Context) {
                         manager=sm
                         sm.addSessionManagerListener(listener,CastSession::class.java)
                         sm.currentCastSession?.let { connected(it) } ?: ended()
-                    } else message="Cast indisponível. Verifique os Serviços do Google Play."
+                    } else message=tr(R.string.msg_cast_indisponivel_verifique_os_servi_506)
                 }
             }
-        }.onFailure { pool.shutdown();message="Google Cast indisponível neste dispositivo." }
+        }.onFailure { pool.shutdown();message=tr(R.string.msg_google_cast_indisponivel_neste_dispo_507) }
     }
     suspend fun prepare(uri:Uri?, camera:android.graphics.Bitmap?=null) {
         if (!ready) return
-        message="A preparar o ficheiro…"
+        message=tr(R.string.msg_a_preparar_o_ficheiro_508)
         val file=runCatching { File.createTempFile("tvai-media-", ".tmp",context.cacheDir) }
-            .getOrElse {message="Sem espaço para preparar o ficheiro.";return}
+            .getOrElse {message=tr(R.string.msg_sem_espaco_para_preparar_o_ficheiro_509);return}
         try {
             val media=withContext(Dispatchers.IO) {
                 val mime = if (camera!=null) "image/jpeg" else context.contentResolver.getType(requireNotNull(uri)).orEmpty()
@@ -167,16 +167,16 @@ internal class Casting(private val context: Context) {
             if (!ready || closed) { media.close(); return }
             serving?.close();serving=media
             label=media.mime
-            message="Ficheiro pronto. Toque em Transmitir para partilhar."
+            message=tr(R.string.msg_ficheiro_pronto_toque_em_transmitir_510)
         } catch(e: Exception) {
-            file.delete();message="Não consegui preparar o ficheiro. Verifique o Wi-Fi, o formato e o limite de 1 GB."
+            file.delete();message=tr(R.string.msg_nao_consegui_preparar_o_ficheiro_ver_511)
             if(e is CancellationException) throw e
         }
     }
     fun command(op:String) {
         val client=manager?.currentCastSession?.remoteMediaClient
         if (op=="end") { manager?.endCurrentSession(true); ended();return }
-        if(client==null) { message="Selecione um recetor.";return }
+        if(client==null) { message=tr(R.string.msg_selecione_um_recetor_512);return }
         runCatching {
             when(op) {
                 "play" -> client.play()
@@ -187,8 +187,8 @@ internal class Casting(private val context: Context) {
                         .setStreamType(MediaInfo.STREAM_TYPE_BUFFERED).build()
                     client.load(MediaLoadRequestData.Builder().setMediaInfo(info).setAutoplay(true).build())
                 }
-            }.setResultCallback { message=if (it.status.isSuccess) "O recetor aceitou o pedido." else "O recetor recusou o pedido. Verifique o formato." }
-        }.onFailure { message="Não consegui enviar o pedido." }
+            }.setResultCallback { message=if (it.status.isSuccess) tr(R.string.msg_o_recetor_aceitou_o_pedido_513) else tr(R.string.msg_o_recetor_recusou_o_pedido_verifique_514) }
+        }.onFailure { message=tr(R.string.msg_nao_consegui_enviar_o_pedido_515) }
     }
     fun close() { closed=true; manager?.removeSessionManagerListener(listener,CastSession::class.java);serving?.close() }
 }

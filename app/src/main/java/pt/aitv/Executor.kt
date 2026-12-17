@@ -29,36 +29,36 @@ internal class Executor(
         } == true
     }
     private suspend fun press(s: ActiveTv?, k: Button): String {
-        if (k == Button.OK && !confirm()) return "Seleção cancelada."
+        if (k == Button.OK && !confirm()) return tr(R.string.msg_selecao_cancelada_333)
         if (s == null) return unavailable()
         if (k == Button.OFF) return Power.off(s)
-        if (k == Button.ON && s.state.on == true) return "A TV já indica estar ligada."
+        if (k == Button.ON && s.state.on == true) return tr(R.string.msg_a_tv_ja_indica_estar_ligada_334)
         val before = s.state
         s.remote.key(k.code)
         if (k == Button.PLAY) sentPlayback = true
-        if (k == Button.ON && awaitState(1500) { it.on == true }) return "A TV confirmou que está ligada."
+        if (k == Button.ON && awaitState(1500) { it.on == true }) return tr(R.string.msg_a_tv_confirmou_que_esta_ligada_335)
         if (k == Button.MUTE && awaitState(700) { it.muted != null && it.muted != before.muted })
-            return if (s.state.muted == true) "Som silenciado pela TV." else "Som ativado pela TV."
+            return if (s.state.muted == true) tr(R.string.msg_som_silenciado_pela_tv_336) else tr(R.string.msg_som_ativado_pela_tv_337)
         if (k == Button.LOUDER || k == Button.SOFTER) {
-            if (awaitState(400) { it.volume != null && it.volume != before.volume }) return "Volume indicado pela TV: ${s.state.volume}."
+            if (awaitState(400) { it.volume != null && it.volume != before.volume }) return tr(R.string.msg_volume_indicado_pela_tv_s_state_volu_338, s.state.volume)
         }
-        if (s.state.errorCount > before.errorCount) return "Erro comunicado pela TV."
-        return "${k.label} · Tecla enviada, sem confirmação."
+        if (s.state.errorCount > before.errorCount) return tr(R.string.msg_erro_comunicado_pela_tv_339)
+        return tr(R.string.msg_k_label_tecla_enviada_sem_confirmaca_340, k.label)
     }
-    private fun unavailable() = if (tv == null) "Emparelhe uma TV para executar este pedido." else "Não consegui ligar a ${tv.name}."
+    private fun unavailable() = if (tv == null) tr(R.string.msg_emparelhe_uma_tv_para_executar_este_341) else tr(R.string.msg_nao_consegui_ligar_a_tv_name_342, tv.name)
     private suspend fun volume(s: ActiveTv?, n: Int, relative: Boolean): String {
         if (relative) require(n in -10..10) else require(n in 0..100)
         if (s == null) return unavailable()
         awaitState(650) { it.volume != null }
         val start = s.state.volume
         if (start == null) {
-            if (!relative) return "A TV não indica o volume. Não ajustei às cegas."
+            if (!relative) return tr(R.string.msg_a_tv_nao_indica_o_volume_nao_ajustei_343)
             repeat(abs(n)) { s.remote.key(if (n < 0) 25 else 24); delay(130) }
-            return "Volume · Ajuste enviado, nível desconhecido."
+            return tr(R.string.msg_volume_ajuste_enviado_nivel_desconhe_344)
         }
         val max = s.state.max.takeIf { it > 0 } ?: 100
         val target = if (relative) (n+start).coerceIn(0,max) else n
-        if (target > max) return "A TV só permite valores até $max."
+        if (target > max) return tr(R.string.msg_a_tv_so_permite_valores_ate_max_345, max)
         var current: Int = start
         var sent = 0
         while (current != target && sent < 100) {
@@ -71,24 +71,24 @@ internal class Executor(
             current = s.state.volume ?: break
             delay(65)
         }
-        return if (s.state.volume == target) "Volume $target confirmado pela TV."
-        else "Volume pedido: $target. Última leitura: $current. Ajuste interrompido."
+        return if (s.state.volume == target) tr(R.string.msg_volume_target_confirmado_pela_tv_346, target)
+        else tr(R.string.msg_volume_pedido_target_ultima_leitura_347, target, current)
     }
     private suspend fun launch(s: ActiveTv?, target: Streaming): String {
         if (tv == null) return unavailable()
         app = target
         val label = target.label
-        if (s?.state?.app == target.pkg) return "$label já está em primeiro plano."
+        if (s?.state?.app == target.pkg) return tr(R.string.msg_label_ja_esta_em_primeiro_plano_348, label)
         val sent = s != null && runCatching { s.remote.launch(target.url) }.isSuccess
-        if (sent && awaitState(2400) { it.app == target.pkg }) return "$label em primeiro plano."
-        return if (sent) "$label · Abertura pedida, por confirmar." else "Não consegui abrir $label."
+        if (sent && awaitState(2400) { it.app == target.pkg }) return tr(R.string.msg_label_em_primeiro_plano_349, label)
+        return if (sent) tr(R.string.msg_label_abertura_pedida_por_confirmar_350, label) else tr(R.string.msg_nao_consegui_abrir_label_351, label)
     }
     private suspend fun precise(s: ActiveTv?, ep: Episode, alternate: Boolean): String {
         if (s == null) return unavailable()
         title = ep.key
         app = Streaming.NETFLIX
         val errors = s.state.errorCount
-        if (s.state.features and 512 == 0) return "A TV não aceita ligações diretas para episódios."
+        if (s.state.features and 512 == 0) return tr(R.string.msg_a_tv_nao_aceita_ligacoes_diretas_par_352)
         s.remote.launch(ep.url(alternate))
         sentPlayback = true
         delay(1200)
@@ -98,8 +98,8 @@ internal class Executor(
             delay(700)
         }
         // A generic PLAY on the series page might resume another episode.
-        val foreground = if (s.state.app == Streaming.NETFLIX.pkg) " Netflix em primeiro plano." else ""
-        return "Enviei a ligação do episódio ${ep.number}.$foreground Reprodução por confirmar."
+        val foreground = if (s.state.app == Streaming.NETFLIX.pkg) tr(R.string.msg_netflix_em_primeiro_plano_353) else ""
+        return tr(R.string.msg_enviei_a_ligacao_do_episodio_ep_numb_354, ep.number, foreground)
     }
 
     private suspend fun content(s: ActiveTv?, q: String, play: Boolean): String {
@@ -137,23 +137,24 @@ internal class Executor(
                     }
                 }
             }
-            if (!searched) return "Pesquisa de «$q» indisponível nesta interface."
-            if (!play) return "Pesquisa de «$q» enviada a ${target.label}. Resultados por confirmar."
+            if (!searched) return tr(R.string.msg_pesquisa_de_q_indisponivel_nesta_int_355, q)
+            if (!play) return tr(R.string.msg_pesquisa_de_q_enviada_a_target_label_356, q, target.label)
             sentPlayback = true
             delay(1500)
         }
         currentCoroutineContext().ensureActive()
         if (directSent) {
             if (s?.state?.app == target.pkg && target != Streaming.SPOTIFY) s.remote.key(Button.PLAY.code)
-            return "«$q» · Pedido de abertura enviado. Reprodução por confirmar."
+            return tr(R.string.msg_q_pedido_de_abertura_enviado_reprodu_357, q)
         }
-        return "Pesquisa de «$q» enviada. Sem resultado exato confirmado para iniciar a reprodução."
+        return tr(R.string.msg_pesquisa_de_q_enviada_sem_resultado_358, q)
     }
 
     suspend fun run(a: Action): String {
         val n = a.arg.toIntOrNull()
         when (a.op) {
-            "discover_tv" -> return "TVs detetadas na rede: ${scan()}."
+            "discover_tv" -> return tr(R.string.msg_tvs_detetadas_na_rede_scan_359, scan())
+            "clock_shutdown" -> return tv?.let {alarm.scheduleAt(it,ClockAlarm.next(a.arg))} ?: unavailable()
             "schedule_shutdown" -> return tv?.let { alarm.schedule(it,requireNotNull(n)) } ?: unavailable()
             "cancel_shutdown" -> return alarm.cancel()
         }
@@ -165,38 +166,38 @@ internal class Executor(
         }
         return when (a.op) {
             "retry_episode" -> precise(s,requireNotNull(Catalogue.episode(a.arg)),true)
-            "connect_tv" -> if (s != null) "Ligação autenticada a ${s.tv.name}." else unavailable()
+            "connect_tv" -> if (s != null) tr(R.string.msg_ligacao_autenticada_a_s_tv_name_360, s.tv.name) else unavailable()
             "power_on" -> press(s,Button.ON)
             "power_off" -> press(s,Button.OFF)
             "play" -> press(s,Button.PLAY)
             "pause" -> press(s,Button.PAUSE)
             "mute","unmute" -> {
                 val desired = a.op == "mute"
-                if (s?.state?.muted == desired) (if (desired) "O som já está silenciado." else "O som já está ativo.")
+                if (s?.state?.muted == desired) (if (desired) tr(R.string.msg_o_som_ja_esta_silenciado_361) else tr(R.string.msg_o_som_ja_esta_ativo_362))
                 else press(s,Button.MUTE)
             }
             "navigate","press_key" -> press(s,Button.valueOf(a.arg.uppercase()))
             "launch_app" -> launch(s,requireNotNull(Streaming.find(a.arg)))
-            "close_app" -> { val r = press(s,Button.HOME); "$r A aplicação pode continuar em segundo plano." }
+            "close_app" -> { val r = press(s,Button.HOME); tr(R.string.msg_r_a_aplicacao_pode_continuar_em_segu_363, r) }
             "search_content","open_content" -> content(s,a.arg,a.op == "open_content")
-            "ime_delete","ime_enter" -> if (s?.remote?.keyboard != true) "Sem campo de texto confirmado." else {
+            "ime_delete","ime_enter" -> if (s?.remote?.keyboard != true) tr(R.string.msg_sem_campo_de_texto_confirmado_364) else {
                 s.remote.key(if (a.op == "ime_delete") 67 else 66)
-                "Tecla enviada. Resultado por confirmar."
+                tr(R.string.msg_tecla_enviada_resultado_por_confirma_365)
             }
             "input_text" -> {
-                if (s?.remote?.keyboard != true || Planner.sensitive(a.arg)) "Sem campo de texto confirmado."
-                else { s.remote.type(a.arg); "Texto enviado para o teclado da TV." }
+                if (s?.remote?.keyboard != true || Planner.sensitive(a.arg)) tr(R.string.msg_sem_campo_de_texto_confirmado_364)
+                else { s.remote.type(a.arg); tr(R.string.msg_texto_enviado_para_o_teclado_da_tv_366) }
             }
             "adjust_volume","set_volume" -> volume(s,requireNotNull(n),a.op == "adjust_volume")
-            "get_volume" -> s?.state?.volume?.let { "Volume indicado pela TV: $it." } ?: "Volume indisponível."
+            "get_volume" -> s?.state?.volume?.let { tr(R.string.msg_volume_indicado_pela_tv_it_367, it) } ?: tr(R.string.msg_volume_indisponivel_368)
             "get_screen_state","verify_action" -> {
                 if (s == null) return unavailable()
                 val pack = s.state.app
-                val foreground = Streaming.entries.find { it.pkg == pack }?.label ?: "desconhecida"
-                val power = when(s?.state?.on) { true -> "ligada"; false -> "desligada"; null -> "sem indicação de energia" }
-                "TV $power · App: $foreground · Volume: ${s?.state?.volume ?: "—"}."
+                val foreground = Streaming.entries.find { it.pkg == pack }?.label ?: tr(R.string.msg_desconhecida_696)
+                val power = when(s?.state?.on) { true -> tr(R.string.msg_ligada_694); false -> tr(R.string.msg_desligada_695); null -> tr(R.string.msg_sem_indicacao_de_energia_369) }
+                tr(R.string.msg_tv_power_app_foreground_volume_s_sta_370, power, foreground, s?.state?.volume ?: "—")
             }
-            else -> "Ferramenta indisponível."
+            else -> tr(R.string.msg_ferramenta_indisponivel_371)
         }
     }
 }

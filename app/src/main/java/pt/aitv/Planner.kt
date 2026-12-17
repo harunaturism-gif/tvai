@@ -31,40 +31,48 @@ enum class Streaming(val label: String, val pkg: String, val url: String, val pa
         fun find(text: String) = entries.firstOrNull { Regex("(?<![a-z])" + it.pattern + "(?![a-z])").containsMatchIn(plain(text)) }
     }
 }
-enum class Button(val code: Int, val label: String) {
-    UP(19,"Cima"), DOWN(20,"Baixo"), LEFT(21,"Esquerda"), RIGHT(22,"Direita"), OK(23,"OK"),
-    HOME(3,"Início"), BACK(4,"Voltar"), MENU(82,"Menu"), SEARCH(84,"Pesquisar"),
-    LOUDER(24,"Volume +"), SOFTER(25,"Volume −"), MUTE(164,"Som"),
-    PLAY(126,"Reproduzir"), PAUSE(127,"Pausa"), FORWARD(90,"Avançar"), REWIND(89,"Retroceder"),
-    ON(224,"Ligar"), OFF(26,"Desligar")
+enum class Button(val code: Int, private val textId:Int) {
+    UP(19,R.string.msg_cima_446), DOWN(20,R.string.msg_baixo_447), LEFT(21,R.string.msg_esquerda_448), RIGHT(22,R.string.msg_direita_449), OK(23,R.string.msg_ok_168),
+    HOME(3,R.string.msg_inicio_164), BACK(4,R.string.msg_voltar_163), MENU(82,R.string.msg_menu_77), SEARCH(84,R.string.msg_pesquisar_450),
+    LOUDER(24,R.string.msg_volume_451), SOFTER(25,R.string.msg_volume_452), MUTE(164,R.string.msg_som_453),
+    PLAY(126,R.string.msg_reproduzir_174), PAUSE(127,R.string.msg_pausa_175), FORWARD(90,R.string.msg_avancar_176), REWIND(89,R.string.msg_retroceder_173),
+    ON(224,R.string.msg_ligar_165), OFF(26,R.string.msg_desligar_166);
+    val label get()=tr(textId)
 }
 data class Action(val op: String, val arg: String = "") {
     constructor(op: String, n: Int) : this(op,n.toString())
-    val label get() = operations[op] ?: op
+    val label get() = if(op=="clock_shutdown") tr(R.string.clock_alarm) else operations[op] ?: op
 }
-val operations = linkedMapOf(
-    "skip_intro" to "Saltar introdução","skip_recap" to "Saltar resumo","next_episode" to "Próximo episódio","seek" to "Procurar instante",
-    "type_on_tv" to "Escrever na TV","cast_photo" to "Escolher fotografia","cast_video" to "Escolher vídeo","cast_audio" to "Escolher áudio",
-    "start_screen_mirroring" to "Espelhar ecrã","stop_screen_mirroring" to "Terminar espelhamento",
-    "select_tv" to "Selecionar televisão","get_streaming_availability" to "Consultar plataformas",
-    "search_episode" to "Procurar episódio","recommend_content" to "Escolher conteúdo","get_device_state" to "Consultar dispositivo",
-    "discover_tv" to "Procurar TVs", "connect_tv" to "Ligar à TV", "power_on" to "Ligar televisão",
-    "power_off" to "Desligar televisão", "launch_app" to "Abrir aplicação", "close_app" to "Sair da aplicação",
-    "search_content" to "Pesquisar", "open_content" to "Abrir título", "play" to "Reproduzir", "pause" to "Pausa",
-    "set_volume" to "Ajustar volume", "adjust_volume" to "Alterar volume", "mute" to "Silenciar", "unmute" to "Ativar som",
-    "get_volume" to "Consultar volume", "navigate" to "Navegar", "press_key" to "Enviar tecla", "input_text" to "Escrever",
-    "get_screen_state" to "Consultar TV", "schedule_shutdown" to "Programar desligamento",
-    "cancel_shutdown" to "Cancelar temporizador", "verify_action" to "Verificar estado",
-    "recommend_movie" to "Escolher um filme", "open_episode" to "Identificar episódio",
-    "search_catalog" to "Pesquisar no catálogo", "find_scene" to "Localizar uma cena",
-    "list_episodes" to "Consultar episódios"
+private val toolNames = linkedMapOf(
+    "skip_intro" to R.string.msg_saltar_introducao_454,"skip_recap" to R.string.msg_saltar_resumo_455,"next_episode" to R.string.msg_proximo_episodio_107,"seek" to R.string.msg_procurar_instante_456,
+    "type_on_tv" to R.string.msg_escrever_na_tv_1,"cast_photo" to R.string.msg_escolher_fotografia_457,"cast_video" to R.string.msg_escolher_video_458,"cast_audio" to R.string.msg_escolher_audio_459,
+    "start_screen_mirroring" to R.string.msg_espelhar_ecra_460,"stop_screen_mirroring" to R.string.msg_terminar_espelhamento_461,
+    "select_tv" to R.string.msg_selecionar_televisao_462,"get_streaming_availability" to R.string.msg_consultar_plataformas_463,
+    "search_episode" to R.string.msg_procurar_episodio_464,"recommend_content" to R.string.msg_escolher_conteudo_465,"get_device_state" to R.string.msg_consultar_dispositivo_466,
+    "discover_tv" to R.string.msg_procurar_tvs_467, "connect_tv" to R.string.msg_ligar_a_tv_468, "power_on" to R.string.msg_ligar_televisao_79,
+    "power_off" to R.string.msg_desligar_televisao_469, "launch_app" to R.string.msg_abrir_aplicacao_470, "close_app" to R.string.msg_sair_da_aplicacao_471,
+    "search_content" to R.string.msg_pesquisar_450, "open_content" to R.string.msg_abrir_titulo_472, "play" to R.string.msg_reproduzir_174, "pause" to R.string.msg_pausa_175,
+    "set_volume" to R.string.msg_ajustar_volume_473, "adjust_volume" to R.string.msg_alterar_volume_474, "mute" to R.string.msg_silenciar_475, "unmute" to R.string.msg_ativar_som_476,
+    "get_volume" to R.string.msg_consultar_volume_477, "navigate" to R.string.msg_navegar_478, "press_key" to R.string.msg_enviar_tecla_479, "input_text" to R.string.msg_escrever_480,
+    "get_screen_state" to R.string.msg_consultar_tv_481, "schedule_shutdown" to R.string.msg_programar_desligamento_482,
+    "cancel_shutdown" to R.string.msg_cancelar_temporizador_152, "verify_action" to R.string.msg_verificar_estado_483,
+    "recommend_movie" to R.string.msg_escolher_um_filme_484, "open_episode" to R.string.msg_identificar_episodio_485,
+    "search_catalog" to R.string.msg_pesquisar_no_catalogo_314, "find_scene" to R.string.msg_localizar_uma_cena_486,
+    "list_episodes" to R.string.msg_consultar_episodios_487
 )
+private val localizedTools=java.util.concurrent.ConcurrentHashMap<String,Map<String,String>>()
+val operations get()=localizedTools.computeIfAbsent(Language.tag){ toolNames.mapValues { tr(it.value) } }
 fun plain(text: String) = Normalizer.normalize(text.lowercase(Locale.ROOT),Normalizer.Form.NFD)
     .replace(Regex("\\p{M}+"),"")
 
 object Planner {
     private val risk = Regex("""\b(compr\w*|buy|purchase|rent|alug\w*|instal\w*|desinstal\w*|uninstall|apaga\w*|elimina\w*|delet\w*|repor|reset|factory|subscribe|subscrev\w*|assin\w*|pay|pag\w*|password|senha|pin|cartao)\b""")
-    fun sensitive(text: String) = risk.containsMatchIn(plain(text))
+    private val spanishPower=Regex("""\bapaga(?:r)? (?=(?:la tv|el televisor|la television|tv|el sonido|en \d+ minutos?)\b)""")
+    private val unsafe=Regex("""(?<![\p{L}\d])(acheter|louer|supprim\w*|kauf\w*|mieten|losch\w*|abonn\w*|passwort|contrasena|mot de passe|купи[а-я]*|удали[а-я]*|пароль|подпис[а-я]*)(?![\p{L}\d])""")
+    fun sensitive(text: String):Boolean {
+        val normalized=plain(text)
+        return risk.containsMatchIn(normalized.replace(spanishPower,"")) || unsafe.containsMatchIn(normalized)
+    }
     private val split = Regex("""[,;!\n]+|\s+(?:e(?: depois)?|depois|and(?: then)?|then|com|with)\s+(?=(?:(?:o|a|the) )?(?:d[aá] (?:o )?play|regula|ajusta|deixa|bota|põe|abre|abrir|abra|procura|busca|pesquisa|coloca|mete|poe|toca|ver |reprodu|baix|aument|sobe|diminu|volume|deslig|liga|silenci|paus|cancela|open|play|lower|turn|set|switch|increase|reduce|mute|pause|search|find|shut|cancel|go |volta|avanca|retrocede))""", RegexOption.IGNORE_CASE)
     private fun duration(s: String): Int? {
         if ("meia hora" in s || "half an hour" in s) return 30
@@ -92,9 +100,14 @@ object Planner {
     fun currentMedia(value: String) = Regex("""(?:(?:o|a|esse|essa|este|esta|the|this|current|meu) )?(?:episodio|episode|filme|video|serie|conteudo|que estava a dar)(?: atual| de agora)?""").matches(plain(value))
     fun plan(text: String, previousApp: Streaming? = null, previousTitle: String = ""): List<Action> {
         if (sensitive(text)) return emptyList()
+        val native=Voice.canonical(text)
+        if(native!=text) return planNative(native,previousApp,previousTitle)
+        return planNative(text,previousApp,previousTitle)
+    }
+    private fun planNative(text:String,previousApp:Streaming?,previousTitle:String):List<Action> {
         Routing.special(text)?.let { return listOf(it) }
         val clean=Routing.normalize(text)
-        if(clean!=text) return plan(clean,previousApp,previousTitle)
+        if(clean!=text) return planNative(clean,previousApp,previousTitle)
         var app = previousApp
         val out = mutableListOf<Action>()
         fun act(op: String,arg: String = "") { out += Action(op,arg) }

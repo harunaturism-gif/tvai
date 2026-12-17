@@ -4,6 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlannerTest {
+    init { JvmStrings.load() }
     @Test fun casualTitle() = assertEquals(listOf(Action("open_content","trailer park boys")),Planner.plan("fixe, agora abre trailer park boys pra mim",Streaming.NETFLIX))
     @Test fun currentEpisode() = assertEquals(listOf(Action("play")),Planner.plan("da play no episódio pra mim",Streaming.NETFLIX))
     @Test fun combinedPlay() = assertEquals(listOf(Action("launch_app","Netflix"),Action("open_content","trailer park boys")),Planner.plan("abre Netflix e da play em trailer park boys"))

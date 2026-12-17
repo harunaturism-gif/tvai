@@ -6,13 +6,14 @@ package pt.aitv
  * A series has no single runtime. Unknown ratings and runtimes stay at 0.
  */
 internal object Starter {
-    val items: List<LibraryItem> by lazy {
+    private val cache=java.util.concurrent.ConcurrentHashMap<String,List<LibraryItem>>()
+    val items: List<LibraryItem> get() = cache.computeIfAbsent(Language.tag) {
         val films = Catalogue.films.associateBy { it.id }
         buildList<LibraryItem> {
             fun movie(id: String, year: Int, minutes: Int, original: String, vararg genres: String) {
                 val film = films.getValue(id)
                 add(LibraryItem(
-                    id = "netflix:$id", kind = "movie", title = film.name, originalTitle = original,
+                    id = "netflix:$id", kind = "movie", title = if(Language.tag.startsWith("pt")) film.name else original.ifBlank {film.name}, originalTitle = original,
                     overview = film.reason, year = year, minutes = minutes, genres = genres.toList(),
                     netflixId = id, provider = "Netflix"
                 ))
@@ -45,61 +46,61 @@ internal object Starter {
                 ))
             }
             series("Breaking Bad", 2008,
-                "Após um diagnóstico grave, um professor de química entra no tráfico de drogas com um antigo aluno.",
+                tr(R.string.msg_apos_um_diagnostico_grave_um_profess_563),
                 "Drama", "Crime", "Suspense")
             series("Trailer Park Boys", 2001,
-                "As câmaras acompanham os planos improváveis de Ricky, Julian e Bubbles para ganhar dinheiro em Sunnyvale.",
+                tr(R.string.msg_as_camaras_acompanham_os_planos_impr_564),
                 "Comédia", "Crime")
             series("Naruto", 2002,
-                "O jovem Naruto quer conquistar o respeito da Aldeia da Folha e um dia tornar-se Hokage.",
+                tr(R.string.msg_o_jovem_naruto_quer_conquistar_o_res_565),
                 "Anime", "Animação", "Ação", "Aventura", original = "NARUTO -ナルト-")
             series("Naruto Shippuden", 2007,
-                "Depois de treinar com Jiraiya, Naruto volta à aldeia e enfrenta a Akatsuki enquanto procura Sasuke.",
+                tr(R.string.msg_depois_de_treinar_com_jiraiya_naruto_566),
                 "Anime", "Animação", "Ação", "Aventura", original = "ナルト 疾風伝")
             series("Rick and Morty", 2013,
-                "Morty acompanha o avô cientista em experiências que os levam a mundos paralelos e complicam a vida em família.",
+                tr(R.string.msg_morty_acompanha_o_avo_cientista_em_e_567),
                 "Animação", "Comédia", "Ficção científica")
             series("The Crown", 2016,
-                "Uma dramatização do reinado de Isabel II acompanha crises políticas e conflitos familiares nos bastidores da monarquia britânica.",
+                tr(R.string.msg_uma_dramatizacao_do_reinado_de_isabe_568),
                 "Drama", "História")
             series("Stranger Things", 2016,
-                "Na pequena Hawkins dos anos 80, o desaparecimento de Will leva os amigos a um laboratório secreto e ao Mundo Invertido.",
+                tr(R.string.msg_na_pequena_hawkins_dos_anos_80_o_des_569),
                 "Ficção científica", "Mistério", "Terror")
             series("Lucifer", 2016,
-                "O diabo troca o inferno por Los Angeles e descobre o prazer de resolver crimes com uma detetive.",
+                tr(R.string.msg_o_diabo_troca_o_inferno_por_los_ange_570),
                 "Fantasia", "Crime", "Comédia")
             series("Dark", 2017,
-                "O desaparecimento de crianças em Winden liga quatro famílias num mistério que atravessa gerações e viagens no tempo.",
+                tr(R.string.msg_o_desaparecimento_de_criancas_em_win_571),
                 "Ficção científica", "Mistério", "Drama")
             series("Riverdale", 2017,
-                "Archie, Betty, Veronica e Jughead investigam a morte de um colega e descobrem segredos das famílias da cidade.",
+                tr(R.string.msg_archie_betty_veronica_e_jughead_inve_572),
                 "Drama", "Mistério", "Crime")
             series("Love Alarm", 2019,
-                "Uma aplicação avisa quando alguém por perto sente atração pelo utilizador. Jojo tenta perceber o que sente por dois amigos.",
+                tr(R.string.msg_uma_aplicacao_avisa_quando_alguem_po_573),
                 "Romance", "Drama", original = "좋아하면 울리는")
             series("The Umbrella Academy", 2019,
-                "Irmãos adotivos com superpoderes voltam a reunir-se após a morte do pai e tentam impedir o fim do mundo.",
+                tr(R.string.msg_irmaos_adotivos_com_superpoderes_vol_574),
                 "Fantasia", "Ação", "Ficção científica")
             series("The Witcher", 2019,
-                "Num continente em guerra, o caçador de monstros Geralt cruza o caminho da feiticeira Yennefer e da princesa Ciri.",
+                tr(R.string.msg_num_continente_em_guerra_o_cacador_d_575),
                 "Fantasia", "Ação", "Aventura")
             series("O Mundo Sombrio de Sabrina", 2018,
-                "Ao completar 16 anos, Sabrina vê a lealdade à família de bruxas entrar em conflito com a vida entre humanos.",
+                tr(R.string.msg_ao_completar_16_anos_sabrina_ve_a_le_576),
                 "Fantasia", "Terror", "Drama", original = "Chilling Adventures of Sabrina")
             series("O Gambito da Rainha", 2020,
-                "Beth Harmon aprende xadrez num orfanato e enfrenta os melhores jogadores do mundo enquanto luta contra a dependência.",
+                tr(R.string.msg_beth_harmon_aprende_xadrez_num_orfan_577),
                 "Drama", original = "The Queen's Gambit")
             series("Locke & Key", 2020,
-                "Depois da morte do pai, três irmãos encontram chaves mágicas na antiga casa da família. Outra presença também as procura.",
+                tr(R.string.msg_depois_da_morte_do_pai_tres_irmaos_e_578),
                 "Fantasia", "Mistério", "Terror")
             series("Cobra Kai", 2018,
-                "Johnny reabre o dojo Cobra Kai e reacende a rivalidade com Daniel. Os seus alunos levam o conflito para a escola.",
+                tr(R.string.msg_johnny_reabre_o_dojo_cobra_kai_e_rea_579),
                 "Ação", "Drama", "Comédia")
             series("Round 6", 2021,
-                "Centenas de pessoas endividadas aceitam competir por um prémio milionário em jogos infantis com consequências mortais.",
+                tr(R.string.msg_centenas_de_pessoas_endividadas_acei_580),
                 "Suspense", "Drama", "Ação", original = "오징어 게임")
             series("Wandinha", 2022,
-                "Na escola de Nunca Mais, a filha dos Addams investiga ataques misteriosos e tenta compreender as suas visões.",
+                tr(R.string.msg_na_escola_de_nunca_mais_a_filha_dos_581),
                 "Mistério", "Fantasia", "Comédia", original = "Wednesday")
         }
     }

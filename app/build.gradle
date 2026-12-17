@@ -3,16 +3,30 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
 }
+def publishing = providers.gradleProperty("tvaiProduction").orNull == "true"
+def testApp = "ca-app-pub-3940256099942544~3347511713"
+def testBanner = "ca-app-pub-3940256099942544/9214589741"
+def appId = System.getenv('TVAI_ADMOB_APP_ID') ?: ""
+def banner = System.getenv('TVAI_BANNER_ID') ?: ""
+def playKey = System.getenv('TVAI_PLAY_PUBLIC_KEY') ?: ""
+if (publishing && (!(appId ==~ /ca-app-pub-[0-9]{16}~[0-9]{10}/) ||
+        !(banner ==~ /ca-app-pub-[0-9]{16}\/[0-9]{10}/) || appId == testApp || banner == testBanner ||
+        !(playKey ==~ /[A-Za-z0-9+\/=]{300,1024}/) || !System.getenv('AITV_STORE'))) {
+    throw new GradleException("Production requires AdMob IDs, Play RSA public key and release signing.")
+}
 android {
     namespace 'pt.aitv'
-    sourceSets.main.java.srcDir("../shared")
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'pt.aitv.assistant'
         minSdk 26
-        targetSdk 35
-        versionCode 7
-        versionName '0.5-beta'
+        targetSdk 36
+        versionCode 8
+        versionName '0.6-beta'
+        manifestPlaceholders = [adMobAppId: testApp]
+        buildConfigField 'String','BANNER_ID','"'+testBanner+'"'
+        buildConfigField 'String','PLAY_KEY','""'
+        buildConfigField 'boolean','PRODUCTION','false'
     }
     signingConfigs {
         if (System.getenv('AITV_STORE')) {
@@ -27,6 +41,12 @@ android {
     buildTypes {
         release {
             if (System.getenv('AITV_STORE')) signingConfig signingConfigs.beta
+            if (publishing) {
+                manifestPlaceholders = [adMobAppId: appId]
+                buildConfigField 'String','BANNER_ID','"'+banner+'"'
+                buildConfigField 'String','PLAY_KEY','"'+playKey+'"'
+                buildConfigField 'boolean','PRODUCTION','true'
+            }
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -37,7 +57,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = '17' }
-    buildFeatures { compose true }
+    bundle { language { enableSplit = false } }
+    buildFeatures { compose true; buildConfig true }
     testOptions {
         unitTests.includeAndroidResources = true
         unitTests.all {
@@ -48,6 +69,9 @@ android {
     }
 }
 dependencies {
+    implementation 'com.android.billingclient:billing:8.3.0'
+    implementation 'com.google.android.gms:play-services-ads:25.3.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
     implementation 'com.google.android.gms:play-services-cast-framework:22.0.0'
     implementation 'com.google.mlkit:genai-prompt:1.0.0-beta1'
     implementation 'androidx.fragment:fragment-ktx:1.8.5'

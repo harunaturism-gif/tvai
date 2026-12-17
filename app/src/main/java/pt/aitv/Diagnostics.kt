@@ -21,9 +21,9 @@ internal fun outcome(result:String):Outcome {
 internal class Diagnostics(context:Context) {
     private val prefs=context.getSharedPreferences("trace5",Context.MODE_PRIVATE)
     fun event(action:String,start:Long,engine:String,result:String,error:Throwable?=null) {
-        val op=action.takeIf { it in operations || it in setOf("turn","alarm","ime_enter","ime_delete","retry_episode","connect","cast","catalog","api") } ?: "other"
+        val op=action.takeIf { it in operations || it in setOf("clock_shutdown","turn","alarm","ime_enter","ime_delete","retry_episode","connect","cast","catalog","api") } ?: "other"
         val ms=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start)
-        val provider=engine.takeIf { name -> Provider.entries.any { it.label==name } || name in listOf("Nano","Nativo","Catálogo","Wi-Fi") }?:"Local"
+        val provider=engine.takeIf { name -> Provider.entries.any { it.label==name } || name in listOf("Nano",tr(R.string.native_engine),tr(R.string.msg_catalogo_9),"Wi-Fi") }?:"Local"
         val issue=error?.javaClass?.simpleName ?: Regex("""HTTP \d{3}""").find(result)?.value.orEmpty()
         val status=if(error!=null) Outcome.FAILED else outcome(result)
         synchronized(Diagnostics::class.java) {
@@ -32,7 +32,7 @@ internal class Diagnostics(context:Context) {
         }
     }
     fun report(s:TvState,timer:Timer,engine:String)=buildString {
-        appendLine("TVAI 0.5-beta / Android "+Build.VERSION.RELEASE+" / "+Build.MANUFACTURER+" "+Build.MODEL)
+        appendLine("TVAI 0.6-beta / Android "+Build.VERSION.RELEASE+" / "+Build.MANUFACTURER+" "+Build.MODEL)
         appendLine("Wi-Fi · Android TV Remote v2 · TLS · sessão="+s.ready+" · energia="+s.on+" · erros="+s.errorCount)
         appendLine("Temporizador ativo="+(timer.at>0)+" · exato="+timer.exact+" · motor="+engine)
         appendLine("UTC(ms) operação tempo motor resultado erro")

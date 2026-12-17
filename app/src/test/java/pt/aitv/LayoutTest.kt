@@ -16,7 +16,7 @@ import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk=[34],qualifiers="w390dp-h844dp-port-xhdpi")
+@Config(sdk=[34],qualifiers="pt-rPT-w390dp-h844dp-port-xhdpi")
 class LayoutTest {
     @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
     private lateinit var vm: Assistant
@@ -79,7 +79,7 @@ class LayoutTest {
         capture("episodes")
     }
     @Test fun toolsAndModels() {
-        ui.runOnIdle { vm.page=Page.TYPE }
+        ui.runOnIdle { vm.state.value=TvState(ready=true,on=true,features=615);vm.page=Page.TYPE }
         ui.onNodeWithText("Enviar texto").assertIsNotEnabled()
         capture("keyboard")
         ui.runOnIdle { vm.page=Page.MODEL }
@@ -125,19 +125,22 @@ class LayoutTest {
         ui.runOnIdle { Assert.assertEquals(0,vm.playback.rate); Assert.assertEquals(1,vm.playback.total) }
     }
 
-    @Test @Config(qualifiers="w390dp-h844dp-port-night-xhdpi") fun dark() { capture("dark") }
+    @Test @Config(qualifiers="pt-rPT-w390dp-h844dp-port-night-xhdpi") fun dark() { capture("dark") }
     @Test fun tabs() {
         ui.onNodeWithText("O que vamos ver?").assertIsDisplayed()
         capture("chat")
-        ui.onNodeWithText("Abre a Netflix").performClick()
+        ui.onNodeWithText("Abre a Netflix").performScrollTo().performClick()
         ui.onNodeWithContentDescription("Enviar").assertIsDisplayed()
         ui.onNodeWithContentDescription("Menu").performClick()
         capture("drawer")
+        ui.runOnIdle { vm.state.value=TvState(ready=true,on=true,features=615) }
+        ui.onNodeWithText("Mais ferramentas").performClick()
         ui.onNodeWithText("Comando").performClick()
         ui.onNodeWithText("OK").assertIsDisplayed()
         capture("remote")
         ui.onNodeWithContentDescription("Voltar à conversa").performClick()
         ui.onNodeWithContentDescription("Menu").performClick()
+        ui.onNodeWithText("Mais ferramentas").performClick()
         ui.onNodeWithText("Temporizador").performClick()
         ui.onNodeWithText("30 min").assertIsDisplayed()
         capture("timer")
@@ -151,12 +154,63 @@ class LayoutTest {
         ui.onNodeWithText("Emparelhar por IP").assertIsDisplayed()
         capture("devices")
     }
-    @Test @Config(qualifiers="w320dp-h568dp-port-mdpi") fun compact() {
+    @Test @Config(qualifiers="pt-rPT-w320dp-h568dp-port-mdpi") fun compact() {
         ui.onNodeWithContentDescription("Ditar comando").assertIsDisplayed()
         capture("compact")
     }
-    @Test @Config(qualifiers="w740dp-h360dp-land-mdpi") fun landscape() {
+    @Test @Config(qualifiers="pt-rPT-w740dp-h360dp-land-mdpi") fun landscape() {
         ui.onNodeWithContentDescription("Ditar comando").assertIsDisplayed()
         capture("landscape")
+    }
+
+    @Test fun formCannotOperateTV() {
+        ui.runOnIdle { vm.browse(Page.SCENES,"sem resultado, desliga a TV e abre Netflix") }
+        ui.waitUntil(20000) {ui.onAllNodesWithContentDescription("Parar").fetchSemanticsNodes().isEmpty() && vm.busy.isEmpty()}
+        ui.runOnIdle {
+            Assert.assertFalse(vm.current.lines.last().user)
+            Assert.assertNull(vm.current.app)
+            Assert.assertFalse(vm.current.lines.last().text.contains("Emparelhe"))
+            Assert.assertEquals(0L,vm.timer.at)
+        }
+    }
+    @Test fun shortcutsAndSettings() {
+        ui.onNodeWithContentDescription("Editar atalhos").performClick()
+        ui.runOnIdle {Assert.assertEquals(Page.SHORTCUTS,vm.page)}
+        ui.onNodeWithContentDescription("Voltar à conversa").performClick()
+        ui.onNodeWithText("Energia").performClick()
+        ui.runOnIdle {Assert.assertEquals(Page.POWER,vm.page)}
+        ui.onNodeWithText("Desligar agora").assertDoesNotExist()
+        ui.runOnIdle {vm.page=Page.SETTINGS}
+        ui.onNodeWithText("Tema").performScrollTo().performClick()
+        ui.onNodeWithText("Escuro").performClick()
+        ui.runOnIdle {Assert.assertFalse(Palette.light)}
+    }
+    @Test fun localesAndThemes() {
+        val headings = listOf("Remote","Mando","Comando","Controle remoto","Télécommande","Fernbedienung","Пульт")
+        Language.choices.forEachIndexed { index,tag ->
+            listOf("auto","light","dark").forEachIndexed { mode,theme ->
+                ui.runOnIdle {
+                    Language.set(ui.activity,tag)
+                    Language.appearance(ui.activity,mode)
+                    vm.page=Page.CHAT
+                }
+                ui.onNodeWithText(headings[index]).assertIsDisplayed()
+                Assert.assertEquals(mode!=2,Palette.light)
+                capture("$tag-$theme-home")
+                for(p in listOf(Page.TIMER,Page.PREMIUM)) {
+                    ui.runOnIdle {vm.page=p}
+                    ui.onAllNodesWithText(p.label).onFirst().assertExists()
+                    capture("$tag-$theme-"+p.name.lowercase())
+                }
+            }
+        }
+        ui.runOnIdle {
+            Language.set(ui.activity,"pt-PT")
+            vm.state.value=TvState(true,true,18,100,false,features=615)
+        }
+        for(p in listOf(Page.SHORTCUTS,Page.ROUTINES,Page.MOVIE,Page.POWER,Page.TOUCH,Page.PICKS,Page.SCENES,Page.TOOLS,Page.CAST)){
+            ui.runOnIdle {vm.page=p}
+            capture("pt-PT-dark-"+p.name.lowercase())
+        }
     }
 }

@@ -4,6 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SceneIndexTest {
+    init { JvmStrings.load() }
     @Test fun resolvesEventsWithoutNeedingTheEpisodeNumber() {
         val cases = listOf(
             "Qual episódio o Asuma luta e morre em Naruto?" to "Naruto Shippuden T4E9",

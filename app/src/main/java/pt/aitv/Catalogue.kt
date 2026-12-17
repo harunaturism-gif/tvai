@@ -13,25 +13,25 @@ internal data class Episode(val seriesId: String, val series: String, val season
 }
 
 internal object Catalogue {
-    val films = listOf(
-        Film("81458416","Glass Onion","misterio comedia policial divertido crime","Um detetive, um bilionário e um grupo de amigos numa ilha. É um mistério divertido para tentar resolver antes do final.","Glass Onion: Um Mistério Knives Out"),
-        Film("81161626","Alerta Vermelho","acao comedia aventura assalto divertido","Um agente e um ladrão precisam de trabalhar juntos. Junta perseguições, golpes e humor.","Red Notice"),
-        Film("81309354","O Projeto Adam","ficcao cientifica aventura familia futuro tempo","Um piloto viaja no tempo e conhece a versão mais nova de si mesmo. Mistura aventura e humor.","The Adam Project"),
-        Film("80230399","Resgate","acao luta adrenalina intenso suspense","Um mercenário tenta tirar um rapaz de uma cidade em alerta. É uma boa escolha para quem quer ação sem pausas.","Extraction"),
-        Film("81277950","Enola Holmes","misterio aventura familia detetive leve","A irmã de Sherlock investiga o desaparecimento da mãe. É uma aventura leve com pistas para decifrar."),
-        Film("81399614","A Família Mitchell e a Revolta das Máquinas","animacao familia criancas comedia robos","Uma viagem em família acaba numa batalha contra robôs. Tem humor visual e ritmo rápido.","The Mitchells vs. the Machines"),
-        Film("81043665","Continência ao Amor","romance romantico musica drama","Uma cantora e um militar combinam um casamento por conveniência. A música acompanha a história de amor.","Purple Hearts"),
-        Film("80196789","Bird Box","terror suspense medo apocalipse","Uma família precisa de viajar de olhos vendados para sobreviver. A tensão vem do que fica fora de vista."),
-        Film("81252357","Não Olhe para Cima","comedia satira ficcao cientifica politica","Dois cientistas tentam alertar o mundo sobre um cometa. É uma sátira sobre a atenção que damos às notícias.","Don't Look Up"),
-        Film("80183187","Klaus","animacao familia criancas natal leve","Um carteiro e um fabricante de brinquedos transformam uma vila. Uma boa escolha para uma noite em família."),
-        Film("81268316","A Sociedade da Neve","drama real sobrevivencia intenso","Baseado num acidente aéreo nos Andes, acompanha as decisões difíceis dos sobreviventes.","Society of the Snow"),
-        Film("81157729","Rebel Ridge","acao suspense policial crime","Um ex-militar confronta a polícia local numa pequena cidade. O suspense cresce a cada confronto."),
-        Film("80223779","História de um Casamento","drama familia emocional","A separação de um casal contada pelos dois lados, com diálogos intensos.","Marriage Story"),
-        Film("80175798","O Irlandês","crime mafia drama gangster","Uma história de lealdade e arrependimento no mundo do crime, dirigida por Martin Scorsese.","The Irishman"),
-        Film("81498621","Guerreiras do K-Pop","animacao musical familia aventura musica","Um grupo de estrelas do pop combate demónios entre concertos. A banda sonora é parte da aventura.","KPop Demon Hunters"),
-        Film("81080637","Virando a Mesa do Poder","documentario real politica","Quatro mulheres desafiam candidatos estabelecidos nas eleições americanas. Mostra o trabalho nos bastidores das campanhas.","Knock Down the House"),
-        Film("81001887","Esquadrão 6","acao aventura","Uma equipa de agentes encena a própria morte para agir em segredo. Tem grandes perseguições e cenas de ação.","6 Underground"),
-        Film("80240715","Roma","drama historico","A rotina de uma família na Cidade do México vista pelos olhos de quem cuida dela. Um drama intimista em preto e branco.")
+    val films get() = listOf(
+        Film("81458416","Glass Onion","misterio comedia policial divertido crime",tr(R.string.msg_um_detetive_um_bilionario_e_um_grupo_583),"Glass Onion: Um Mistério Knives Out"),
+        Film("81161626","Alerta Vermelho","acao comedia aventura assalto divertido",tr(R.string.msg_um_agente_e_um_ladrao_precisam_de_tr_584),"Red Notice"),
+        Film("81309354","O Projeto Adam","ficcao cientifica aventura familia futuro tempo",tr(R.string.msg_um_piloto_viaja_no_tempo_e_conhece_a_586),"The Adam Project"),
+        Film("80230399","Resgate","acao luta adrenalina intenso suspense",tr(R.string.msg_um_mercenario_tenta_tirar_um_rapaz_d_587),"Extraction"),
+        Film("81277950","Enola Holmes","misterio aventura familia detetive leve",tr(R.string.msg_a_irma_de_sherlock_investiga_o_desap_588)),
+        Film("81399614","A Família Mitchell e a Revolta das Máquinas","animacao familia criancas comedia robos",tr(R.string.msg_uma_viagem_em_familia_acaba_numa_bat_590),"The Mitchells vs. the Machines"),
+        Film("81043665","Continência ao Amor","romance romantico musica drama",tr(R.string.msg_uma_cantora_e_um_militar_combinam_um_591),"Purple Hearts"),
+        Film("80196789","Bird Box","terror suspense medo apocalipse",tr(R.string.msg_uma_familia_precisa_de_viajar_de_olh_592)),
+        Film("81252357","Não Olhe para Cima","comedia satira ficcao cientifica politica",tr(R.string.msg_dois_cientistas_tentam_alertar_o_mun_594),"Don't Look Up"),
+        Film("80183187","Klaus","animacao familia criancas natal leve",tr(R.string.msg_um_carteiro_e_um_fabricante_de_brinq_595)),
+        Film("81268316","A Sociedade da Neve","drama real sobrevivencia intenso",tr(R.string.msg_baseado_num_acidente_aereo_nos_andes_596),"Society of the Snow"),
+        Film("81157729","Rebel Ridge","acao suspense policial crime",tr(R.string.msg_um_ex_militar_confronta_a_policia_lo_597)),
+        Film("80223779","História de um Casamento","drama familia emocional",tr(R.string.msg_a_separacao_de_um_casal_contada_pelo_598),"Marriage Story"),
+        Film("80175798","O Irlandês","crime mafia drama gangster",tr(R.string.msg_uma_historia_de_lealdade_e_arrependi_599),"The Irishman"),
+        Film("81498621","Guerreiras do K-Pop","animacao musical familia aventura musica",tr(R.string.msg_um_grupo_de_estrelas_do_pop_combate_601),"KPop Demon Hunters"),
+        Film("81080637","Virando a Mesa do Poder","documentario real politica",tr(R.string.msg_quatro_mulheres_desafiam_candidatos_602),"Knock Down the House"),
+        Film("81001887","Esquadrão 6","acao aventura",tr(R.string.msg_uma_equipa_de_agentes_encena_a_propr_603),"6 Underground"),
+        Film("80240715","Roma","drama historico",tr(R.string.msg_a_rotina_de_uma_familia_na_cidade_do_604))
     )
     private val byName = films.flatMap { f ->
         listOf(f.name,f.alias).filter(String::isNotBlank).map { plain(it) to f }

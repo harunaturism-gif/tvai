@@ -5,6 +5,7 @@ import org.junit.Assert.*
 import kotlinx.coroutines.runBlocking
 
 class BetaTest {
+    init { JvmStrings.load() }
     @Test fun regressions() {
         val commands = mapOf(
             "Desliga a TV." to "power_off", "Desliga daqui a um minuto." to "schedule_shutdown",

@@ -10,6 +10,7 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 
 class ClientIdentityTest {
+    init { JvmStrings.load() }
     @Test fun mutualTlsAfterRestore() {
         val client = ClientIdentity.create()
         val entry = ClientIdentity.restore(client.certificatePem()+client.privateKeyPkcs8Pem())

@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:gravity="center" android:background="@drawable/quick_background" android:padding="4dp">
+    <TextView android:id="@+id/quickRemote" android:layout_width="0dp" android:layout_height="match_parent" android:gravity="center" android:layout_weight="1" android:textSize="13sp" android:textColor="#C6B5FF" android:text="@string/msg_comando_7"/>
+    <TextView android:id="@+id/quickTimer" android:layout_width="0dp" android:layout_height="match_parent" android:gravity="center" android:layout_weight="1" android:textSize="13sp" android:textColor="#FFFFFF" android:text="@string/msg_temporizador_8"/>
+    <TextView android:id="@+id/quickKeyboard" android:layout_width="0dp" android:layout_height="match_parent" android:gravity="center" android:layout_weight="1" android:textSize="13sp" android:textColor="#FFFFFF" android:text="@string/msg_teclado_660"/>
+</LinearLayout>

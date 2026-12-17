@@ -94,12 +94,12 @@ private fun Context.visitCatalogLink(url: String) {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
     } catch (_: Exception) {
-        Toast.makeText(this, "Não foi possível abrir o link.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, tr(R.string.msg_nao_foi_possivel_abrir_o_link_286), Toast.LENGTH_SHORT).show()
     }
 }
 
-private fun LibraryItem.kindLabel() = if (kind == "tv") "Série" else "Filme"
-private fun LibraryItem.score() = String.format(Locale("pt"), "%.1f", rating)
+private fun LibraryItem.kindLabel() = if (kind == "tv") tr(R.string.msg_serie_287) else tr(R.string.msg_filme_288)
+private fun LibraryItem.score() = String.format(Locale.forLanguageTag(Language.tag), "%.1f", rating)
 private fun LibraryItem.metadata() = buildList {
     if (year > 0) add(year.toString())
     if (minutes > 0) {
@@ -117,7 +117,8 @@ internal fun LibraryScreen(
     items: List<LibraryItem>, country: String, updatedAt: Long, synced: Boolean,
     favorites: Set<String>, onSetup: () -> Unit, onPlay: (LibraryItem) -> Unit,
     onLike: (LibraryItem) -> Unit, onHide: (LibraryItem) -> Unit,
-    onRefresh: () -> Unit, busy: Boolean, onAsk: (String) -> Unit, onQuery:(String)->Unit={}, onSeasons:(LibraryItem)->Unit={}, onExplore:((Boolean)->Unit)?=null, hasResults:Boolean=false
+    onRefresh: () -> Unit, busy: Boolean, onAsk: (String) -> Unit, onQuery:(String)->Unit={}, onSeasons:(LibraryItem)->Unit={}, onExplore:((Boolean)->Unit)?=null, hasResults:Boolean=false,
+    seen:Set<String> = emptySet(), markSeen:(LibraryItem)->Unit={}
 ) {
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -155,13 +156,13 @@ internal fun LibraryScreen(
                     onAsk(query.trim())
                 }
                 if(query.isBlank() && onExplore!=null) Row {
-                    TextButton(onClick={onExplore(false)},enabled=!busy){Text("Descobrir no TMDB")}
-                    if(hasResults) TextButton(onClick={onExplore(true)},enabled=!busy){Text("Ver mais")}
+                    TextButton(onClick={onExplore(false)},enabled=!busy){Text(tr(R.string.msg_descobrir_no_tmdb_290))}
+                    if(hasResults) TextButton(onClick={onExplore(true)},enabled=!busy){Text(tr(R.string.msg_ver_mais_291))}
                 }
-                if(query.isNotBlank()) TextButton(onClick={focus.clearFocus();onQuery(query.trim());query=""},enabled=!busy) { Text("Pesquisar no TMDB") }
+                if(query.isNotBlank()) TextButton(onClick={focus.clearFocus();onQuery(query.trim());query=""},enabled=!busy) { Text(tr(R.string.msg_pesquisar_no_tmdb_292)) }
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Todos", "Filmes", "Séries", "Favoritos").forEachIndexed { index, label ->
+                    listOf(tr(R.string.msg_todos_293), tr(R.string.msg_filmes_294), tr(R.string.msg_series_295), tr(R.string.msg_favoritos_296)).forEachIndexed { index, label ->
                         val active = filter == index
                         Box(Modifier.semantics { this.selected = active }
                             .clip(CircleShape).background(if (active) lilac else panel)
@@ -174,7 +175,7 @@ internal fun LibraryScreen(
                 }
                 if (synced) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (results.size == 1) "1 título" else "${results.size} títulos",
+                        Text(if (results.size == 1) tr(R.string.msg_1_titulo_297) else tr(R.string.msg_results_size_titulos_298, results.size),
                             Modifier.weight(1f), color = soft, fontSize = 13.sp)
                         Text("TMDB · JustWatch", Modifier.clip(CircleShape)
                             .clickable { credits = true }.padding(6.dp), color = lilac, fontSize = 13.sp)
@@ -184,14 +185,14 @@ internal fun LibraryScreen(
         }
         if (results.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Section(if (filter == 3 && query.isBlank()) "Sem favoritos" else "Nenhum título encontrado")
+                Section(if (filter == 3 && query.isBlank()) tr(R.string.msg_sem_favoritos_300) else tr(R.string.msg_nenhum_titulo_encontrado_301))
                 Hint(when {
-                    query.isNotBlank() -> "Experimente outro título ou descreva o que quer ver em «Pedir à IA»."
-                    filter == 3 -> "Abra um título e toque no coração para o guardar aqui."
-                    else -> "Verifique os filtros ou atualize a seleção."
+                    query.isNotBlank() -> tr(R.string.msg_experimente_outro_titulo_ou_descreva_302)
+                    filter == 3 -> tr(R.string.msg_abra_um_titulo_e_toque_no_coracao_pa_303)
+                    else -> tr(R.string.msg_verifique_os_filtros_ou_atualize_a_s_304)
                 })
                 if (query.isNotEmpty() || filter != 0)
-                    OutlinedButton(onClick = { query = ""; filter = 0 }) { Text("Limpar filtros") }
+                    OutlinedButton(onClick = { query = ""; filter = 0 }) { Text(tr(R.string.msg_limpar_filtros_305)) }
             }
         }
         items(results, key = { it.id }) { entry ->
@@ -201,13 +202,13 @@ internal fun LibraryScreen(
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            TextButton(onClick = { credits = true }) { Text("Fontes e créditos") }
+            TextButton(onClick = { credits = true }) { Text(tr(R.string.msg_fontes_e_creditos_306)) }
         }
     }
 
     selected?.let { id ->
         items.firstOrNull { it.id == id }?.let { entry ->
-            TitleDetails(entry, country, synced, entry.id in favorites, busy, { selected = null },
+            TitleDetails(entry, country, synced, entry.id in favorites, busy, entry.preferenceId in seen, {markSeen(entry)}, { selected = null },
                 { selected=null;onSeasons(entry) }, { selected = null; onPlay(entry) }, { onLike(entry) }, { selected = null; onHide(entry) })
         }
     }
@@ -217,34 +218,34 @@ internal fun LibraryScreen(
 @Composable
 private fun AreaHeader(country: String, updatedAt: Long, synced: Boolean, busy: Boolean,
                        onSetup: () -> Unit, onRefresh: () -> Unit) {
-    val countryName = remember(country) { Locale("", country).getDisplayCountry(Locale("pt")) }
+    val countryName = remember(country) { Locale.Builder().setRegion(country).build().getDisplayCountry(Locale.forLanguageTag(Language.tag)) }
     val date = remember(updatedAt) {
-        if (updatedAt <= 0L) "" else SimpleDateFormat("dd/MM · HH:mm", Locale("pt")).format(Date(updatedAt))
+        if (updatedAt <= 0L) "" else SimpleDateFormat("dd/MM · HH:mm", Locale.forLanguageTag(Language.tag)).format(Date(updatedAt))
     }
     val stale = System.currentTimeMillis() - updatedAt > TimeUnit.DAYS.toMillis(1)
     Row(Modifier.fillMaxWidth().clip(cardShape)
         .background(Brush.linearGradient(listOf(if(Palette.light) Color(0xFFE9E6FB) else Color(0xFF2A243C), panel)))
-        .clickable(onClickLabel = "Configurar catálogo", onClick = onSetup)
+        .clickable(onClickLabel = tr(R.string.msg_configurar_catalogo_82), onClick = onSetup)
         .padding(start = 16.dp, end = 10.dp, top = 13.dp, bottom = 13.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (synced) "Catálogo · $country" else "Seleção local", fontSize = 17.sp,
+                Text(if (synced) tr(R.string.msg_catalogo_country_308, country) else tr(R.string.msg_selecao_local_309), fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold, color = ink)
                 Spacer(Modifier.width(6.dp))
                 Glyph("chevron", lilac, 16)
             }
             if (synced) {
-                Text(if (stale) "Dados antigos · $date" else "Atualizado em $date",
+                Text(if (stale) tr(R.string.msg_dados_antigos_date_310, date) else tr(R.string.msg_atualizado_em_date_311, date),
                     color = if (stale) danger else soft, fontSize = 13.sp, lineHeight = 18.sp)
             } else {
-                Text("Consulte a oferta de streaming · $countryName",
+                Text(tr(R.string.msg_consulte_a_oferta_de_streaming_count_312, countryName),
                     color = soft, fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
         when {
             busy -> CircularProgressIndicator(Modifier.padding(10.dp).size(20.dp), strokeWidth = 2.dp)
-            synced -> TextButton(onClick = onRefresh) { Text("Atualizar", fontSize = 13.sp) }
+            synced -> TextButton(onClick = onRefresh) { Text(tr(R.string.msg_atualizar_313), fontSize = 13.sp) }
             else -> Glyph("gear", lilac, 22)
         }
     }
@@ -262,13 +263,13 @@ private fun QueryBox(query: String, update: (String) -> Unit, busy: Boolean, ask
         }
         BasicTextField(query, { update(it.take(160)) },
             Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 16.dp)
-                .semantics { contentDescription = "Pesquisar no catálogo" },
+                .semantics { contentDescription = tr(R.string.msg_pesquisar_no_catalogo_314) },
             singleLine = true, textStyle = TextStyle(color = ink, fontSize = 15.sp),
             cursorBrush = SolidColor(lilac), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
             decorationBox = { field ->
                 Box {
-                    if (query.isEmpty()) Text("Título ou género", fontSize = 14.sp, color = soft,
+                    if (query.isEmpty()) Text(tr(R.string.msg_titulo_ou_genero_315), fontSize = 14.sp, color = soft,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                     field()
                 }
@@ -277,14 +278,14 @@ private fun QueryBox(query: String, update: (String) -> Unit, busy: Boolean, ask
             colors = ButtonDefaults.textButtonColors(contentColor = lilac, disabledContentColor = soft)) {
             Glyph("chat", if (query.isBlank() || busy) soft else lilac, 16)
             Spacer(Modifier.width(6.dp))
-            Text("Pedir à IA", fontSize = 13.sp)
+            Text(tr(R.string.msg_pedir_a_ia_316), fontSize = 13.sp)
         }
     }
 }
 
 @Composable
 private fun TitleTile(entry: LibraryItem, liked: Boolean, open: () -> Unit) {
-    Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Ver detalhes", onClick = open)) {
+    Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = tr(R.string.msg_ver_detalhes_317), onClick = open)) {
         Box {
             CatalogArtwork(entry, Modifier.fillMaxWidth().aspectRatio(if (entry.poster.isBlank()) .94f else 2f/3f))
             if (liked) Box(Modifier.padding(8.dp).size(28.dp).background(Color(0xD7101016), CircleShape),
@@ -376,7 +377,7 @@ private fun HeartIcon(filled: Boolean) {
     val path = remember {
         PathParser().parsePathString("M12 21L3.5 12C-2 5 7-1 12 6C17-1 26 5 20.5 12Z").toPath()
     }
-    Canvas(Modifier.size(18.dp).semantics { if (filled) contentDescription = "Favorito" }) {
+    Canvas(Modifier.size(18.dp).semantics { if (filled) contentDescription = tr(R.string.msg_favorito_318) }) {
         scale(size.width / 24, size.height / 24, Offset.Zero) {
             drawPath(path, lilac, style = if (filled) androidx.compose.ui.graphics.drawscope.Fill else Stroke(2f))
         }
@@ -384,7 +385,7 @@ private fun HeartIcon(filled: Boolean) {
 }
 
 @Composable
-private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, liked: Boolean, busy: Boolean,
+private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, liked: Boolean, busy: Boolean, seen:Boolean, markSeen:()->Unit,
                          dismiss: () -> Unit, seasons:()->Unit, play: () -> Unit, like: () -> Unit, hide: () -> Unit) {
     val context = LocalContext.current
     var hiding by remember { mutableStateOf(false) }
@@ -394,9 +395,9 @@ private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, l
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (synced) "${entry.provider} · $country" else "Seleção local", color = mint,
+                    Text(if (synced) "${entry.provider} · $country" else tr(R.string.msg_selecao_local_309), color = mint,
                         fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = dismiss) { Text("Fechar") }
+                    TextButton(onClick = dismiss) { Text(tr(R.string.msg_fechar_319)) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     CatalogArtwork(entry, Modifier.fillMaxWidth(.32f).aspectRatio(2f/3f))
@@ -408,31 +409,32 @@ private fun TitleDetails(entry: LibraryItem, country: String, synced: Boolean, l
                     }
                 }
                 if (entry.genres.isNotEmpty())
-                    Text(entry.genres.take(4).joinToString(" · "), color = lilac, fontSize = 14.sp, lineHeight = 19.sp)
+                    Text(entry.genres.take(4).joinToString(" · ",transform=::genreText), color = lilac, fontSize = 14.sp, lineHeight = 19.sp)
                 if (entry.overview.isNotBlank()) Text(entry.overview, fontSize = 15.sp, lineHeight = 22.sp)
-                if (entry.seasons>0) OutlinedButton(onClick=seasons) { Text("Temporadas e episódios") }
+                if (entry.seasons>0) OutlinedButton(onClick=seasons) { Text(tr(R.string.msg_temporadas_e_episodios_321)) }
                 if(synced) Hint(entry.where())
-                if (!synced) Hint("A disponibilidade nesta região ($country) ainda não foi verificada.")
+                if (!synced) Hint(tr(R.string.msg_a_disponibilidade_nesta_regiao_count_322, country))
                 if (trailerUrl.matches(entry.trailer)) {
                     OutlinedButton(onClick = { context.visitCatalogLink(entry.trailer) }, modifier = Modifier.fillMaxWidth()) {
                         Glyph("play", lilac, 16)
                         Spacer(Modifier.width(8.dp))
-                        Text("Ver trailer no YouTube")
+                        Text(tr(R.string.msg_ver_trailer_no_youtube_323))
                     }
                 }
-                Primary(if (entry.netflixId.isBlank()) "Ver na TV" else "Abrir na TV", !busy, play)
+                TextButton(onClick=markSeen) { Text(if(seen) tr(R.string.msg_marcar_como_nao_visto_683) else tr(R.string.msg_marcar_como_visto_682)) }
+                Primary(if (entry.netflixId.isBlank()) tr(R.string.msg_ver_na_tv_324) else tr(R.string.msg_abrir_na_tv_100), !busy, play)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = like, modifier = Modifier.weight(1f)) {
                         HeartIcon(liked)
                         Spacer(Modifier.width(6.dp))
-                        Text(if (liked) "Remover dos favoritos" else "Adicionar aos favoritos", fontSize = 13.sp)
+                        Text(if (liked) tr(R.string.msg_remover_dos_favoritos_325) else tr(R.string.msg_adicionar_aos_favoritos_326), fontSize = 13.sp)
                     }
-                    TextButton(onClick = { hiding = true }) { Text("Ocultar", color = soft) }
+                    TextButton(onClick = { hiding = true }) { Text(tr(R.string.msg_ocultar_327), color = soft) }
                 }
             }
         }
     }
-    if (hiding) Confirm("Ocultar este título?", "«${entry.title}» deixará de aparecer nas sugestões.",
+    if (hiding) Confirm(tr(R.string.msg_ocultar_este_titulo_328), tr(R.string.msg_entry_title_deixara_de_aparecer_nas_329, entry.title),
         { hiding = false }, hide)
 }
 
@@ -441,7 +443,7 @@ private fun CatalogCredits(dismiss: () -> Unit) {
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("Fontes e créditos") },
+        title = { Text(tr(R.string.msg_fontes_e_creditos_306)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { context.visitCatalogLink("https://www.themoviedb.org/") }) {
@@ -451,13 +453,13 @@ private fun CatalogCredits(dismiss: () -> Unit) {
                 }
                 Hint("This product uses the TMDB API but is not endorsed or certified by TMDB.")
                 TextButton(onClick = { context.visitCatalogLink("https://www.justwatch.com/") }) {
-                    Text("Disponibilidade por JustWatch")
+                    Text(tr(R.string.msg_disponibilidade_por_justwatch_331))
                     Glyph("diagonal", lilac, 16)
                 }
-                Hint("As ofertas podem variar por país e plano. A seleção local inclui ilustrações próprias. As marcas e imagens pertencem aos respetivos titulares. Esta aplicação é independente da Netflix.")
+                Hint(tr(R.string.msg_as_ofertas_podem_variar_por_pais_e_p_332))
             }
         },
-        confirmButton = { TextButton(onClick = dismiss) { Text("Fechar") } }
+        confirmButton = { TextButton(onClick = dismiss) { Text(tr(R.string.msg_fechar_319)) } }
     )
 }
 

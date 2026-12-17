@@ -5,6 +5,7 @@ import org.junit.Assert.*
 import kotlinx.coroutines.runBlocking
 
 class RecommendationTest {
+    init { JvmStrings.load() }
     @Test fun catalogueIntegrity() {
         val all = Catalogue.episodes
         assertEquals(906,all.size)

@@ -10,11 +10,11 @@ import java.security.MessageDigest
 
 data class Offer(val id:Int,val name:String,val kind:String) {
     val label get()=when(kind) {
-        "flatrate" -> "subscrição"
-        "ads" -> "com anúncios"
-        "free" -> "gratuito"
-        "rent" -> "aluguer"
-        else -> "compra"
+        "flatrate" -> tr(R.string.msg_subscricao_560)
+        "ads" -> tr(R.string.msg_com_anuncios_561)
+        "free" -> tr(R.string.msg_gratuito_691)
+        "rent" -> tr(R.string.msg_aluguer_692)
+        else -> tr(R.string.msg_compra_693)
     }
     val app get()=when(id) {
         8,1796 -> Streaming.NETFLIX
@@ -46,7 +46,7 @@ data class Viewing(val subs:Set<Int> = setOf(8),val languages:Set<String> = empt
     }
 }
 fun LibraryItem.where() = offers.distinct().joinToString(" · ") { it.name+" ("+it.label+")" }
-    .ifEmpty { if (provider=="Netflix") "Netflix" else "Sem oferta regional confirmada" }
+    .ifEmpty { if (provider=="Netflix") "Netflix" else tr(R.string.msg_sem_oferta_regional_confirmada_562) }
 
 internal class Market(ctx:Context, private val request:suspend(String,String)->JSONObject=Library::query):SQLiteOpenHelper(ctx,"tvai-cache.db",null,1) {
     override fun onCreate(db:SQLiteDatabase) { db.execSQL("CREATE TABLE cache(k TEXT PRIMARY KEY, ts INTEGER, payload TEXT)") }
@@ -56,7 +56,7 @@ internal class Market(ctx:Context, private val request:suspend(String,String)->J
     private suspend fun get(cfg:LibraryConfig,path:String,vararg fields:Pair<String,String>):JSONObject {
         require(cfg.valid() && cfg.base.trimEnd('/')==Library.TMDB_BASE)
         val builder=(Library.TMDB_BASE+"/"+path).toHttpUrl().newBuilder()
-            .addQueryParameter("language",when(cfg.country){"PT"->"pt-PT";"BR"->"pt-BR";else->"en-US"})
+            .addQueryParameter("language",Language.tag)
         fields.forEach { if(it.second.isNotEmpty()) builder.addQueryParameter(it.first,it.second) }
         val url=builder.build().toString()
         val key=MessageDigest.getInstance("SHA-256").digest((cfg.country+url).toByteArray()).joinToString("") { "%02x".format(it) }

@@ -18,7 +18,7 @@ internal fun proto(vararg fields: Pair<Int, Any>): ByteArray {
             is Int -> out.writeInt32(tag, value)
             is String -> out.writeString(tag, value)
             is ByteArray -> out.writeByteArray(tag, value)
-            else -> error("Tipo inválido")
+            else -> error(tr(R.string.msg_tipo_invalido_546))
         }
     }
     out.flush()
@@ -64,15 +64,15 @@ internal class Framed(private val input: InputStream, private val output: Output
     private fun polo(n: Int, bytes: ByteArray, ack: Int) {
         write(proto(1 to 2, 2 to 200, n to bytes))
         val response = read()
-        require(response.int(2) == 200 && response.data(ack) != null) { "A TV recusou o emparelhamento." }
+        require(response.int(2) == 200 && response.data(ack) != null) { tr(R.string.msg_a_tv_recusou_o_emparelhamento_547) }
     }
     fun requestPin(stage: (String) -> Unit = {}) {
-        stage("Remote Service · pedido de PIN")
+        stage(tr(R.string.msg_remote_service_pedido_de_pin_548))
         polo(10, proto(1 to "atvremote", 2 to "AI TV Assistant"), 11)
         val encoding = proto(1 to 3, 2 to 6)
-        stage("Remote Service · opções")
+        stage(tr(R.string.msg_remote_service_opcoes_550))
         polo(20, proto(1 to encoding, 3 to 1), 20)
-        stage("Remote Service · configuração")
+        stage(tr(R.string.msg_remote_service_configuracao_551))
         polo(30, proto(1 to encoding, 2 to 1), 31)
     }
     fun confirm(hash: ByteArray) = polo(40, proto(1 to hash), 41)
@@ -87,7 +87,7 @@ internal fun pairingHash(client: RSAPublicKey, tv: RSAPublicKey, pin: String): B
         sha.update(positive(key.publicExponent))
     }
     val result = sha.digest(pin.drop(2).chunked(2).map { it.toInt(16).toByte() }.toByteArray())
-    require(result.first() == pin.take(2).toInt(16).toByte()) { "Código incorreto." }
+    require(result.first() == pin.take(2).toInt(16).toByte()) { tr(R.string.msg_codigo_incorreto_552) }
     return result
 }
 

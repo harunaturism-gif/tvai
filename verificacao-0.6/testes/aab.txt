@@ -1,0 +1,18 @@
+TVAI-0.6.aab
+
+jar verified.
+
+Warning:
+This jar contains entries whose certificate chain is invalid. Reason: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+This jar contains entries whose signer certificate is self-signed.
+This jar contains signatures that do not include a timestamp. Without a timestamp, users may not be able to validate this jar after any of the signer certificates expire (as early as 2054-05-01).
+POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
+
+This JAR file contains internal inconsistencies that may result in different contents when reading via JarFile and JarInputStream:
+- Manifest is missing when reading via JarInputStream
+JarFile verify=true. Signed payload entries with matching certificate = 1348
+SHA256 signing cert 68a6cd1bfe1eea3cf73ef59cd36b476c77b022def1af682e5402afb66a05766a
+bundletool 1.18.2 validate OK
+unzip -tq OK
+AdMob sample ID OK
+937eec9009ecc80817b14f3fe222e7a9281c524d27c185d16b28fb2be46b80c1  TVAI-0.6.aab

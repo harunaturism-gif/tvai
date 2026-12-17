@@ -5,6 +5,7 @@ import org.junit.Assert.*
 import kotlinx.coroutines.runBlocking
 
 class PicksTest {
+    init { JvmStrings.load() }
     @Test fun strictFiltersOffline() {
         val picks = Picks()
         assertEquals(37,picks.items.size)

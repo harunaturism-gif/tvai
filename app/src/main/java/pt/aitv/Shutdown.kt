@@ -8,6 +8,22 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.text.DateFormat
 import java.util.Date
+import java.time.ZonedDateTime
+import java.time.LocalTime
+
+internal object ClockAlarm {
+    private val pattern=Regex("""(?:deslig(?:a|ue|ar)(?: a (?:tv|televisao))? as|turn off(?: the tv)? at|apaga la tv a las|eteins la (?:tv|tele) a|(?:fernseher|tv) um|выключи телевизор в) ([01]?[0-9]|2[0-3]):([0-5][0-9])(?: uhr)?(?: ausschalten)?[.!]?""")
+    fun time(input:String):String? {
+        val match=pattern.matchEntire(plain(input.trim())) ?: return null
+        if(" um " in match.value && "ausschalten" !in match.value)return null
+        return match.groupValues[1].padStart(2,'0')+":"+match.groupValues[2]
+    }
+    fun next(value:String,now:ZonedDateTime=ZonedDateTime.now()):Long {
+        val requested=LocalTime.parse(value)
+        val day=if(requested.isAfter(now.toLocalTime()))now.toLocalDate() else now.toLocalDate().plusDays(1)
+        return day.atTime(requested).atZone(now.zone).toInstant().toEpochMilli()
+    }
+}
 
 data class Timer(val at: Long, val name: String, val onTv: Boolean, val exact: Boolean, val note: String) {
     val time: String get() = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at))
@@ -36,23 +52,26 @@ class Shutdown(private val context: Context) {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,whenMs,token)
         return false
     }
-    fun schedule(tv: Tv, minutes: Int): String = synchronized(lock) {
+    fun schedule(tv: Tv, minutes: Int): String {
         require(minutes in 1..1440)
+        return scheduleAt(tv,System.currentTimeMillis()+minutes*60000L)
+    }
+    fun scheduleAt(tv:Tv,at:Long):String = synchronized(lock) {
+        require(at-System.currentTimeMillis() in 1L..26*3600000L)
         val old = read()
-        if (old.at != 0L && targetId() != tv.pin) return "Cancele primeiro o temporizador de ${old.name}."
-        val at = System.currentTimeMillis() + minutes * 60000L
-        if (old.onTv && old.at > 0) return "Existe um alarme anterior na TV. Verifique a TV antes de agendar."
+        if (old.at != 0L && targetId() != tv.pin) return tr(R.string.msg_cancele_primeiro_o_temporizador_de_o_535, old.name)
+        if (old.onTv && old.at > 0) return tr(R.string.msg_existe_um_alarme_anterior_na_tv_veri_536)
         val exact = arm(at,at)
         check(prefs.edit().clear().putLong("at",at).putString("id",tv.pin).putBoolean("exact",exact).commit())
-        "Programado no telemóvel para ${read().time}" + if (exact) "." else " (hora aproximada)."
+        tr(R.string.msg_programado_no_telemovel_para_read_ti_537, read().time) + if (exact) "." else tr(R.string.msg_hora_aproximada_538)
     }
     fun cancel(): String = synchronized(lock) {
         val t = read()
-        if (t.at == 0L) return "Sem temporizador ativo."
-        if (t.onTv) return "Este alarme antigo foi guardado na TV. Cancele-o na própria TV."
+        if (t.at == 0L) return tr(R.string.msg_sem_temporizador_ativo_539)
+        if (t.onTv) return tr(R.string.msg_este_alarme_antigo_foi_guardado_na_t_540)
         alarms.cancel(intent(t.at))
         prefs.edit().clear().commit()
-        "Temporizador cancelado."
+        tr(R.string.msg_temporizador_cancelado_541)
     }
     fun restore() = synchronized(lock) {
         val t = read()
@@ -73,7 +92,7 @@ class Shutdown(private val context: Context) {
         if (expected == 0L || expected != t.at) return
         val tv = devices.find { it.pin == targetId() }
         if (prefs.getBoolean("sent",false) || t.onTv || tv == null || System.currentTimeMillis() - expected > 900000L) {
-            synchronized(lock) { if (read().at == expected) finish(if (t.onTv) "Prazo na TV terminado. Estado por confirmar." else "Prazo expirado sem ligação à TV.") }
+            synchronized(lock) { if (read().at == expected) finish(if (t.onTv) tr(R.string.msg_prazo_na_tv_terminado_estado_por_con_542) else tr(R.string.msg_prazo_expirado_sem_ligacao_a_tv_543)) }
             return
         }
         synchronized(lock) {
@@ -101,8 +120,8 @@ class Shutdown(private val context: Context) {
             if (result != null) finish(result)
             else if (tries < 2) {
                 arm(System.currentTimeMillis() + (tries+1)*90000L,expected)
-                prefs.edit().putInt("tries",tries+1).putString("note","Sem ligação. Vou tentar novamente.").commit()
-            } else finish("Não consegui contactar a TV para a desligar.")
+                prefs.edit().putInt("tries",tries+1).putString("note",tr(R.string.msg_sem_ligacao_vou_tentar_novamente_544)).commit()
+            } else finish(tr(R.string.msg_nao_consegui_contactar_a_tv_para_a_d_545))
         }
     }
     companion object { private val lock = Any() }
