@@ -1,3 +1,5 @@
+> Atualização disponível. A [análise da Beta 0.6.1](IA-INTERNA.md) inclui os modelos internos e os resultados mais recentes. Este documento descreve a base 0.6.
+
 # TVAI 0.6 · Relatório de engenharia e validação
 
 ## Âmbito e atualização

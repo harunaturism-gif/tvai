@@ -23,7 +23,7 @@ internal class Diagnostics(context:Context) {
     fun event(action:String,start:Long,engine:String,result:String,error:Throwable?=null) {
         val op=action.takeIf { it in operations || it in setOf("clock_shutdown","turn","alarm","ime_enter","ime_delete","retry_episode","connect","cast","catalog","api") } ?: "other"
         val ms=TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-start)
-        val provider=engine.takeIf { name -> Provider.entries.any { it.label==name } || name in listOf("Nano",tr(R.string.native_engine),tr(R.string.msg_catalogo_9),"Wi-Fi") }?:"Local"
+        val provider=engine.takeIf { name -> Provider.entries.any { it.label==name } || name in listOf("Nano","Qwen3 · 0.6B",tr(R.string.ai_title),tr(R.string.native_engine),tr(R.string.msg_catalogo_9),"Wi-Fi") }?:"Local"
         val issue=error?.javaClass?.simpleName ?: Regex("""HTTP \d{3}""").find(result)?.value.orEmpty()
         val status=if(error!=null) Outcome.FAILED else outcome(result)
         synchronized(Diagnostics::class.java) {

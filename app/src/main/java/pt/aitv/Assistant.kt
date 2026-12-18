@@ -163,6 +163,9 @@ class Assistant(application: Application) : AndroidViewModel(application) {
     internal val diagnostics=Diagnostics(context)
     internal val cast=Casting(context)
     internal val model=LocalModel()
+    internal val qwen=Qwen(context)
+    internal fun installQwen()=qwen.start(viewModelScope)
+    internal fun deleteQwen()=qwen.remove(viewModelScope)
     private val market=Market(context)
     var viewing by mutableStateOf(Viewing.read(vault.get("viewing")))
         private set
@@ -304,6 +307,13 @@ class Assistant(application: Application) : AndroidViewModel(application) {
         }
         if(browse==null) Routing.special(text)?.let { return step(it) }
         val prev=picks.find(prior.title)
+        if(browse==null && !Routing.seen(text) && !Routing.again(text)) {
+            OfflineIntent.suggestion(raw,prior,picks)?.let {
+                engine=tr(R.string.ai_title)
+                executor.title=it.item.title
+                return it.text
+            }
+        }
         if(browse==null && prev!=null && Routing.seen(text)) withContext(Dispatchers.Main) { profile(viewing.copy(seen=viewing.seen+prev.preferenceId)) }
         val input=if (browse==null && prev!=null && Routing.again(text) && !Regex("""\b(filme|serie|movie|series)\b""").containsMatchIn(q))
             if(prev.kind=="tv") "Sugere outra série" else "Sugere outro filme" else text
@@ -377,7 +387,27 @@ class Assistant(application: Application) : AndroidViewModel(application) {
         }
         executor.picks=catalog
         val simple=plan.isNotEmpty() && !req.wantsMovie && plan.none { it.op=="clarify_episode" }
-        val allowNano=!simple && nanoEnabled && model.ready
+        // A selected local model never falls through to a cloud conversation.
+        val localChat=qwen.selected
+        val allowNano=!simple && !localChat && nanoEnabled && model.ready
+        if(localChat && !simple && !req.episodePrompt && !scene) {
+            engine="Qwen3 · 0.6B"
+            busy=engine
+            if(req.wantsMovie && plan.any{it.op=="recommend_movie"}) {
+                val ranked=catalog.ranked(input,prior.title,prior.lines).take(6)
+                if(ranked.isNotEmpty()){
+                    val options=ranked.mapIndexed { i,item->"$i "+item.title.take(60)+" "+item.genres.take(3).joinToString() }
+                    val result=qwen.answer("Select one title for this request. Return just one integer index. "+raw.take(220)+"\n"+options.joinToString("\n")){}
+                    val choice=result.trim().toIntOrNull()?.let { ranked.getOrNull(it) }
+                    if(choice!=null) {
+                        val turn=MediaTurn(req,app,prior.lines,catalog,{executor.title=it},::step)
+                        return plan.map {turn.run(if(it.op=="recommend_movie")Action("recommend_movie",choice.id) else it)}.joinToString("\n")
+                    }
+                }
+            } else if(plan.isEmpty()) {
+                return askOnDevice(raw,prior,prev)
+            }
+        }
         if(allowNano) {
             engine="Nano"; busy="Gemini Nano"
             if(req.wantsMovie) {
@@ -394,12 +424,34 @@ class Assistant(application: Application) : AndroidViewModel(application) {
                 if(answer.isNotEmpty()) return tr(R.string.msg_sem_acoes_na_tv_n_62)+answer
             }
         }
-        val use=if(simple || req.noPlayback && req.exact()!=null) Config() else cfg
+        val use=if(localChat || simple || req.noPlayback && req.exact()!=null) Config() else cfg
         engine=if(use.provider==Provider.LOCAL) tr(R.string.native_engine) else use.provider.label
         if(plan.isEmpty() && use.provider==Provider.LOCAL && prev!=null && Regex("""\b(sobre|sinopse|fala|duracao|tempo|quanto|plot|about)\b""").containsMatchIn(q)) return catalog.describe(prev)
         return Agent.run(use,input,app,prior.title,prior.lines,{busy=it},::step,
             remember={executor.title=it},origin={engine=if(it=="Local") tr(R.string.native_engine) else it},picks=catalog,progress={partial=it})
             .distinct().joinToString("\n")
+    }
+
+    // Explicit Qwen turns never enter the action planner, even when the model is missing.
+    private suspend fun askOnDevice(raw:String,prior:ThreadLog,item:LibraryItem?):String {
+        engine="Qwen3 · 0.6B"
+        busy=engine
+        if(!qwen.selected)return tr(R.string.q_error)
+        val message=tr(R.string.msg_sem_acoes_na_tv_n_62)
+        val response=qwen.answer(chatPrompt(raw,prior,item)) {partial=message+it}
+        partial=""
+        return if(response.isNotBlank())message+response
+            else tr(qwen.error.takeIf{it!=0} ?: R.string.q_error)
+    }
+
+    private fun chatPrompt(raw:String,prior:ThreadLog,item:LibraryItem?):String {
+        val history=prior.lines.takeLast(4).joinToString("\n"){
+            (if(it.user) "User: " else "Assistant: ")+it.text.take(115)
+        }
+        val title=item?.let{it.title.take(80)+" · "+it.overview.take(160)}.orEmpty()
+        return "You are TVAI. Answer briefly in the language of the question. Discuss entertainment. "+
+            "Never claim TV actions or live availability. If unsure say so. No tool access.\n"+
+            "Context: $history\nTitle: $title\nQuestion: "+raw.take(470)
     }
 
     private var visible = false
@@ -539,7 +591,8 @@ class Assistant(application: Application) : AndroidViewModel(application) {
         val text = input.trim().take(1000)
         if (busy.isNotEmpty() || (text.isEmpty() && manual == null)) return
         val prior = current
-        if(manual==null && chosen==null && sequence==null && browse==null) {
+        val askOnly=manual==null && chosen==null && sequence==null && browse==null && text.startsWith("/qwen ",true)
+        if(!askOnly && manual==null && chosen==null && sequence==null && browse==null) {
             ClockAlarm.time(text)?.let { return action("clock_shutdown",it) }
             val key=plain(text).removePrefix("/").trim()
             val command=shortcuts.saved.entries.firstOrNull { key==plain(it.key) }
@@ -573,7 +626,8 @@ class Assistant(application: Application) : AndroidViewModel(application) {
             var reply = tr(R.string.msg_execucao_cancelada_as_acoes_ja_envia_75)
             try {
                 reply = withContext(Dispatchers.IO) {
-                    if(sequence!=null) {
+                    if(askOnly) askOnDevice(text.substringAfter(" ").trim(),prior,picks.find(prior.title))
+                    else if(sequence!=null) {
                         engine="Wi-Fi"
                         val log=mutableListOf<String>()
                         if(sequence.isEmpty() || sequence.any {!state.value.permits(it)}) tr(R.string.msg_esta_funcionalidade_nao_foi_anunciad_685)
@@ -618,7 +672,7 @@ class Assistant(application: Application) : AndroidViewModel(application) {
     }
     fun action(op: String,arg: String = "") = submit("",Action(op,arg))
     override fun onCleared() {
-        cast.close();model.close();market.close()
+        qwen.stop();cast.close();model.close();market.close()
         scanner.close(); connection.close(); runCatching { pending?.close() }
     }
 }

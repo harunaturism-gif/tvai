@@ -1,0 +1,5 @@
+> Task :app:testDebugUnitTest
+> Task :app:bundleRelease
+> Task :app:lintVitalRelease
+> Task :app:assembleRelease
+BUILD SUCCESSFUL in 4m 4s

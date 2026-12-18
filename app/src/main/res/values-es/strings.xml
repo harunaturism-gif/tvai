@@ -682,4 +682,21 @@
     <string name="clock_alarm">Elegir hora de apagado</string>
     <string name="native_engine">Nativo</string>
     <string name="local_engine">Local</string>
+    <string name="ai_title">"TVAI · IA integrada"</string>
+    <string name="ai_body">"Funciona sin conexión. Interpreta estados de ánimo y preguntas sobre recomendaciones. Para chatear libremente, instala Qwen o usa Gemini Nano."</string>
+    <string name="q_body">"Chat local opcional por CPU. Descarga desde Hugging Face por Wi-Fi. Reserva 900 MB para el modelo y la caché. Puede equivocarse."</string>
+    <string name="q_download">"Descargar Qwen · 347 MB"</string>
+    <string name="q_use">"Usar Qwen para el chat"</string>
+    <string name="q_remove">"Eliminar Qwen y caché"</string>
+    <string name="q_space">"Libera 900 MB primero."</string>
+    <string name="q_failed">"No se pudo guardar o verificar el modelo. Inténtalo de nuevo."</string>
+    <string name="q_lowram">"Falta memoria. Cierra otras aplicaciones."</string>
+    <string name="q_error">"Qwen no respondió. Revisa IA local. No se consultó ninguna IA externa."</string>
+    <string name="q_unsupported">"Requiere 64 bits y 3 GB de RAM."</string>
+    <string name="q_sample">"Probar recomendaciones sin conexión"</string>
+    <string name="q_example">"Quiero algo para reírme"</string>
+    <string name="q_chat">"Preguntar a Qwen"</string>
+    <string name="q_question">"¿Cómo crean suspense las películas?"</string>
+    <string name="q_reason">"Según tu petición"</string>
+    <string name="q_localonly">"Con Qwen activo, el chat es local. El catálogo puede usar internet."</string>
 </resources>

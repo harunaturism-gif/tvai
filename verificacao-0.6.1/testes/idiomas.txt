@@ -1,0 +1,8 @@
+en 700 strings, placeholders OK
+es 700 strings, placeholders OK
+pt-PT 700 strings, placeholders OK
+pt-BR 700 strings, placeholders OK
+fr 700 strings, placeholders OK
+de 700 strings, placeholders OK
+ru 700 strings, placeholders OK
+63 locale/theme PNGs OK

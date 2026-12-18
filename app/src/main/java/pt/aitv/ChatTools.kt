@@ -129,6 +129,37 @@ internal fun markdown(raw:String)=buildAnnotatedString {
                 }
             }
             Page.MODEL -> {
+                val q=vm.qwen
+                Section(tr(R.string.ai_title))
+                Hint(tr(R.string.ai_body))
+                Primary(tr(R.string.q_sample),vm.busy.isEmpty()){vm.submit(tr(R.string.q_example))}
+                HorizontalDivider(color=edge)
+                Section("Qwen3 · 0.6B INT4")
+                if(!q.compatible) Hint(tr(R.string.q_unsupported))
+                else {
+                    if(q.installed) {
+                        Toggle(tr(R.string.q_use),q.enabled){if(!q.running)q.enable(it)}
+                        if(q.selected) {
+                            Hint(tr(R.string.q_localonly))
+                            var question by remember { mutableStateOf("") }
+                            Field(question,tr(R.string.q_chat)){question=it.take(470)}
+                            Primary(tr(R.string.q_chat),!q.running && vm.busy.isEmpty()){
+                                val input=question.trim().ifEmpty{tr(R.string.q_question)}
+                                vm.submit("/qwen "+input,display=input)
+                            }
+                            Hint(tr(R.string.q_question))
+                        }
+                        TextButton(onClick=vm::deleteQwen,enabled=!q.running){Text(tr(R.string.q_remove),color=danger)}
+                    } else {
+                        Hint(tr(R.string.q_body))
+                        if(q.progress>=0) {
+                            LinearProgressIndicator(progress={q.progress/100f},modifier=Modifier.fillMaxWidth())
+                            TextButton(onClick=q::stop){Text(tr(R.string.msg_cancelar_85)+" · "+q.progress+"%")}
+                        } else Primary(tr(R.string.q_download)){vm.installQwen()}
+                    }
+                    if(q.error!=0) Hint(tr(q.error))
+                }
+                HorizontalDivider(color=edge)
                 Section(tr(R.string.msg_motor_nativo_ativo_197))
                 Hint(tr(R.string.msg_comandos_rapidos_recomendacoes_e_pes_198))
                 Section("Gemini Nano")

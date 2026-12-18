@@ -682,4 +682,21 @@
     <string name="clock_alarm">Choose a shutdown time</string>
     <string name="native_engine">Native</string>
     <string name="local_engine">Local</string>
+    <string name="ai_title">"TVAI · Built-in AI"</string>
+    <string name="ai_body">"Runs offline. Understands moods and follow-up questions about recommendations. For open-ended chat, install Qwen or use Gemini Nano."</string>
+    <string name="q_body">"Optional offline chat on the CPU. Download from Hugging Face over Wi-Fi. Allow 900 MB for model and cache. Answers may be inaccurate."</string>
+    <string name="q_download">"Download Qwen · 347 MB"</string>
+    <string name="q_use">"Use Qwen for chat"</string>
+    <string name="q_remove">"Delete Qwen and cache"</string>
+    <string name="q_space">"Free up 900 MB first."</string>
+    <string name="q_failed">"Could not save or verify the model. Try again."</string>
+    <string name="q_lowram">"Not enough free memory. Close other apps."</string>
+    <string name="q_error">"Qwen could not answer. Check Local AI. No request was sent to an external AI."</string>
+    <string name="q_unsupported">"Requires a 64-bit phone with at least 3 GB RAM."</string>
+    <string name="q_sample">"Try offline recommendations"</string>
+    <string name="q_example">"I want something to make me laugh"</string>
+    <string name="q_chat">"Ask Qwen"</string>
+    <string name="q_question">"How do movies create suspense?"</string>
+    <string name="q_reason">"Based on your request"</string>
+    <string name="q_localonly">"While Qwen is active, chat stays on this device. Catalog searches may still use the network."</string>
 </resources>

@@ -682,4 +682,21 @@
     <string name="clock_alarm">Выбрать время выключения</string>
     <string name="native_engine">Встроенный</string>
     <string name="local_engine">Локальный</string>
+    <string name="ai_title">"TVAI · Встроенный ИИ"</string>
+    <string name="ai_body">"Распознаёт настроение и вопросы о рекомендациях без сети. Для свободного общения установите Qwen или используйте Gemini Nano."</string>
+    <string name="q_body">"Локальный чат на процессоре. Загрузите модель с Hugging Face по Wi-Fi. Требуется 900 МБ с кешем. Возможны ошибки."</string>
+    <string name="q_download">"Скачать Qwen · 347 МБ"</string>
+    <string name="q_use">"Использовать Qwen в чате"</string>
+    <string name="q_remove">"Удалить Qwen и кеш"</string>
+    <string name="q_space">"Освободите 900 МБ."</string>
+    <string name="q_failed">"Ошибка сохранения или проверки модели. Повторите попытку."</string>
+    <string name="q_lowram">"Недостаточно памяти. Закройте другие приложения."</string>
+    <string name="q_error">"Qwen не ответил. Проверьте локальный ИИ. Запрос не отправлен внешнему ИИ."</string>
+    <string name="q_unsupported">"Нужно 64-битное устройство и минимум 3 ГБ ОЗУ."</string>
+    <string name="q_sample">"Проверить рекомендации офлайн"</string>
+    <string name="q_example">"Хочу посмеяться"</string>
+    <string name="q_chat">"Спросить Qwen"</string>
+    <string name="q_question">"Как в кино создают напряжение?"</string>
+    <string name="q_reason">"По вашему запросу"</string>
+    <string name="q_localonly">"При активном Qwen чат остаётся на устройстве. Каталог может использовать интернет."</string>
 </resources>

@@ -682,4 +682,21 @@
     <string name="clock_alarm">Choisir l’heure d’arrêt</string>
     <string name="native_engine">Natif</string>
     <string name="local_engine">Local</string>
+    <string name="ai_title">"TVAI · IA intégrée"</string>
+    <string name="ai_body">"Hors ligne, reconnaît les envies et les questions sur les suggestions. Pour discuter librement, installez Qwen ou utilisez Gemini Nano."</string>
+    <string name="q_body">"Discussion hors ligne sur processeur. Téléchargez depuis Hugging Face en Wi-Fi. Prévoyez 900 Mo avec le cache. Des erreurs sont possibles."</string>
+    <string name="q_download">"Télécharger Qwen · 347 Mo"</string>
+    <string name="q_use">"Utiliser Qwen pour discuter"</string>
+    <string name="q_remove">"Supprimer Qwen et son cache"</string>
+    <string name="q_space">"Libérez 900 Mo."</string>
+    <string name="q_failed">"Échec de l’enregistrement ou de la vérification. Réessayez."</string>
+    <string name="q_lowram">"Mémoire insuffisante. Fermez d’autres applications."</string>
+    <string name="q_error">"Qwen ne répond pas. Vérifiez l’IA locale. Aucune IA externe consultée."</string>
+    <string name="q_unsupported">"Nécessite 64 bits et 3 Go de RAM."</string>
+    <string name="q_sample">"Tester les suggestions hors ligne"</string>
+    <string name="q_example">"J’ai envie de rire"</string>
+    <string name="q_chat">"Demander à Qwen"</string>
+    <string name="q_question">"Comment créer du suspense au cinéma ?"</string>
+    <string name="q_reason">"Selon votre demande"</string>
+    <string name="q_localonly">"Avec Qwen, la discussion reste locale. Le catalogue peut utiliser Internet."</string>
 </resources>

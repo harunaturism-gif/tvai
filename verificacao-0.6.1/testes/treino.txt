@@ -1,0 +1,2 @@
+3809 training rows 5246 features 286700 bytes
+eb042fb37bc0b5311164334c62c8420c6171c0c99dfea40a8342e0e417fbf853  app/src/main/resources/offline.bin

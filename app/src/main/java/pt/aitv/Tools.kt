@@ -76,6 +76,7 @@ internal fun pageCommand(raw:String):Page? {
     return menu.firstOrNull { q==plain(it.label) } ?: when(q){
         "remote","remote control","comando","controle remoto","mando","telecommande","fernbedienung","пульт"->Page.REMOTE
         "premium","tvai premium"->Page.PREMIUM
+        "ia interna","ia local","local ai","offline ai","ia integrada","ia integree","lokale ki","встроенныи ии","qwen","gemini nano"->Page.MODEL
         "cast","google cast"->Page.CAST
         "movie night","modo cinema","noche de cine","soiree cinema","filmabend","киновечер"->Page.MOVIE
         "keyboard","teclado","clavier","tastatur","клавиатура"->Page.TYPE
@@ -159,7 +160,7 @@ internal fun pageCommand(raw:String):Page? {
     SheetColumn {
         when(vm.page) {
             Page.TOOLS -> {
-                for(p in tools+Page.SHORTCUTS) MenuRow(p.icon,p.label){vm.page=p}
+                for(p in tools+listOf(Page.MODEL,Page.SHORTCUTS)) MenuRow(p.icon,p.label){vm.page=p}
                 val item=vm.chats.asSequence().mapNotNull{vm.picks.find(it.title)}.firstOrNull()
                 if(item!=null){
                     Section(tr(R.string.msg_continuar_a_ver_648));Hint(tr(R.string.msg_ultimo_titulo_pedido_a_posicao_depen_649));PickCard(vm,item)

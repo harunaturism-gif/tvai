@@ -682,4 +682,21 @@
     <string name="clock_alarm">Escolher hora para desligar</string>
     <string name="native_engine">Nativo</string>
     <string name="local_engine">Local</string>
+    <string name="ai_title">"TVAI · IA interna"</string>
+    <string name="ai_body">"Funciona offline. Interpreta o estado de espírito e perguntas sobre sugestões. Para conversa livre, instale o Qwen ou use o Gemini Nano."</string>
+    <string name="q_body">"Conversa offline opcional no processador. Transfira do Hugging Face por Wi-Fi. Reserve 900 MB para o modelo e a cache. Pode cometer erros."</string>
+    <string name="q_download">"Transferir Qwen · 347 MB"</string>
+    <string name="q_use">"Usar Qwen na conversa"</string>
+    <string name="q_remove">"Remover Qwen e cache"</string>
+    <string name="q_space">"Liberte 900 MB primeiro."</string>
+    <string name="q_failed">"Falha ao guardar ou validar o modelo. Tente novamente."</string>
+    <string name="q_lowram">"Memória insuficiente. Feche outras aplicações."</string>
+    <string name="q_error">"O Qwen não respondeu. Verifique a IA local. O pedido não foi enviado a outra IA."</string>
+    <string name="q_unsupported">"Requer telemóvel de 64 bits com pelo menos 3 GB de RAM."</string>
+    <string name="q_sample">"Experimentar recomendações offline"</string>
+    <string name="q_example">"Apetece-me dar umas gargalhadas"</string>
+    <string name="q_chat">"Perguntar ao Qwen"</string>
+    <string name="q_question">"Como se cria suspense no cinema?"</string>
+    <string name="q_reason">"Com base no seu pedido"</string>
+    <string name="q_localonly">"Com o Qwen ativo, a conversa fica no dispositivo. O catálogo pode usar a internet."</string>
 </resources>

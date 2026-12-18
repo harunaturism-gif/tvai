@@ -1,3 +1,7 @@
+# TVAI Beta 0.6.1
+
+Código 9 e mesmo pacote da 0.6. Modelo de intenções incorporado no APK, recomendações offline por estado de espírito e perguntas contextuais, opção de instalar Qwen3 0.6B INT4 por LiteRT-LM, verificação de integridade e remoção. A conversa explícita com Qwen não controla a televisão. [Detalhes e testes](IA-INTERNA.md).
+
 # TVAI Beta 0.6
 
 Atualização de `pt.aitv.assistant`, código 7 para 8, Android 8 ou posterior.

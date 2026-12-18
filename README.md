@@ -1,8 +1,8 @@
-# TVAI • Beta 0.6
+# TVAI • Beta 0.6.1
 
 Assistente de entretenimento em Kotlin e Jetpack Compose para Android 8 ou posterior. O telemóvel comunica pelo Wi-Fi com Android TV e Google TV. O funcionamento básico dispensa conta de IA, servidor próprio e instalação na televisão.
 
-[Relatório técnico](RELATORIO.md) · [Alterações](CHANGELOG.md) · [Testes](verificacao-0.6/testes/) · [Ecrãs](verificacao-0.6/layout/) · [Próximas validações](BACKLOG.md)
+[Relatório técnico](RELATORIO.md) · [Alterações](CHANGELOG.md) · [IA interna](IA-INTERNA.md) · [Testes](verificacao-0.6.1/testes/) · [Ecrãs da IA](verificacao-0.6.1/layout/) · [Ecrãs por idioma](verificacao-0.6/layout/) · [Próximas validações](BACKLOG.md)
 
 [Métricas e privacidade](METRICAS.md) · [Matriz de compatibilidade e experiências](BACKLOG.md)
 
@@ -12,7 +12,7 @@ Assistente de entretenimento em Kotlin e Jetpack Compose para Android 8 ou poste
 
 ## Atualizar sem perder os dados
 
-1. Abra `TVAI-0.6.apk` no telemóvel onde usa a Beta 0.5. Autorize a instalação dessa origem apenas pelo tempo necessário. Escolha **Atualizar**. Mantenha a instalação e os dados anteriores. Se o Android indicar conflito de assinatura, interrompa a instalação e compare os certificados.
+1. Abra `TVAI-0.6.1.apk` no telemóvel onde usa a Beta 0.6. Autorize a instalação dessa origem apenas pelo tempo necessário. Escolha **Atualizar**. Mantenha a instalação e os dados anteriores. Se o Android indicar conflito de assinatura, interrompa a instalação e compare os certificados.
 2. Ligue a TV e o telemóvel à mesma rede Wi-Fi privada, sem isolamento entre clientes. O cabeçalho mostra a TV selecionada. Toque nele para mudar de TV ou emparelhar uma nova.
 3. Escolha uma televisão em **Na mesma rede Wi-Fi** e introduza o PIN exibido na TV. Em caso de falha, confirme que o comando da app Google TV funciona na mesma rede e que o Android TV Remote Service está ativo. O IPv4 manual fica em **Opções avançadas**.
 4. Experimente «Abre a Netflix», «Pausa» e «Mete o volume a 20». Para ditar, toque no microfone e reveja o texto antes de enviar. Para interromper, toque em Parar. Uma ação já transmitida pode ter efeito.
@@ -34,6 +34,17 @@ Assistente de entretenimento em Kotlin e Jetpack Compose para Android 8 ou poste
 - Para descoberta dinâmica, selecione **TMDB**, país e token de leitura Bearer da API TMDB. Toque em **Guardar e atualizar**. A chave da OpenAI é independente. Escreva «Onde posso ver Breaking Bad?» ou use **Pesquisar no TMDB** no catálogo. **Descobrir no TMDB** e **Ver mais** consultam páginas de resultados. A oferta JustWatch via TMDB separa subscrição, gratuito, anúncios, aluguer e compra. O TVAI não faz compras.
 - Toque numa série encontrada no TMDB para ver **Temporadas e episódios**. Experimente «Abre o episódio em que Naruto regressa para enfrentar Pain». Confira número e título nos candidatos. Se o cartão só oferecer uma pesquisa, selecione primeiro o serviço pretendido. A existência de uma oferta não garante que o app aceite um link direto.
 - A pergunta **Reproduziu o que pediu?** mede a sua avaliação local. Para rever os resultados, abra **Catálogo e memória**. O app não lê o histórico da Netflix.
+
+## IA interna na 0.6.1
+
+Abra **Menu → IA local** ou escreva «IA interna» no chat. Há dois níveis para aparelhos sem Gemini Nano.
+
+1. **TVAI · IA interna** está incluída. Toque em **Experimentar recomendações offline** ou escreva «Quero dar umas boas risadas». Continue com «Isso é sobre o quê?» e «Mete a dar». O classificador reconhece intenções de entretenimento e procura entre títulos disponíveis na memória local. O último pedido de reprodução passa pelas ferramentas de controlo e depende do serviço da TV.
+2. **Qwen3 0.6B INT4** é opcional para conversa livre. Num telefone de 64 bits com memória suficiente, use **Transferir Qwen** ou **Baixar Qwen**. Reserve 900 MB para o modelo de 347 MB e a cache. Utilize Wi-Fi. Mantenha o app aberto até terminar. O modelo fica ativo quando o ficheiro passa na verificação. Pode desativá-lo ou removê-lo na mesma página.
+3. No painel do Qwen, escreva uma pergunta e toque em **Perguntar ao Qwen**. Também pode usar `/qwen Como se cria suspense no cinema?` no chat para obter apenas texto, sem enviar comandos para a TV. A primeira resposta pode demorar. O Qwen pode enganar-se. Ações confirmadas aparecem através do executor.
+4. Com o Qwen ativo, o chat não recorre ao fornecedor externo de IA. Um pedido explícito de catálogo, o ditado do Android, publicidade de teste e o botão de testar a API têm ligações de rede próprias. Para manter a IA offline também após desativar o Qwen, selecione **Local** nas definições. Para testar sem internet use o teclado e uma rede local com acesso à TV.
+
+[Relatório de IA e testes da 0.6.1](IA-INTERNA.md) · [Testes atuais](verificacao-0.6.1/testes/) · [Interface](verificacao-0.6.1/layout/)
 
 ## IA local e privacidade
 

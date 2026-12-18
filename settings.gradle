@@ -1,6 +1,6 @@
 pluginManagement {
     repositories {
-        google { content { includeGroupByRegex 'com\\.android.*|androidx.*|com\\.google\\.android.*|com\\.google\\.gms.*|com\\.google\\.testing.*|com\\.google\\.mlkit.*|com\\.google\\.firebase.*' } }
+        google { content { includeGroupByRegex 'com\\.android.*|androidx.*|com\\.google\\.android.*|com\\.google\\.gms.*|com\\.google\\.testing.*|com\\.google\\.ai\\.edge.*|com\\.google\\.mlkit.*|com\\.google\\.firebase.*' } }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -8,7 +8,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google { content { includeGroupByRegex 'com\\.android.*|androidx.*|com\\.google\\.android.*|com\\.google\\.gms.*|com\\.google\\.testing.*|com\\.google\\.mlkit.*|com\\.google\\.firebase.*' } }
+        google { content { includeGroupByRegex 'com\\.android.*|androidx.*|com\\.google\\.android.*|com\\.google\\.gms.*|com\\.google\\.testing.*|com\\.google\\.ai\\.edge.*|com\\.google\\.mlkit.*|com\\.google\\.firebase.*' } }
         mavenCentral()
     }
 }

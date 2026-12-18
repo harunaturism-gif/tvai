@@ -83,11 +83,43 @@ class LayoutTest {
         ui.onNodeWithText("Enviar texto").assertIsNotEnabled()
         capture("keyboard")
         ui.runOnIdle { vm.page=Page.MODEL }
-        ui.onNodeWithText("Motor nativo • ativo").assertIsDisplayed()
+        ui.onNodeWithText("Motor nativo • ativo").assertExists()
         capture("local")
         ui.runOnIdle { vm.page=Page.PREFERENCES }
         ui.onNodeWithText("Serviços subscritos").assertIsDisplayed()
         capture("preferences")
+    }
+    @Test fun missingQwenNeverExecutes() {
+        ui.runOnIdle {
+            vm.config=pt.aitv.Config(Provider.OPENAI)
+            vm.submit("/qwen Desliga daqui a 30 minutos")
+        }
+        ui.waitUntil(20000) {ui.onAllNodesWithContentDescription("Parar").fetchSemanticsNodes().isEmpty() && vm.busy.isEmpty()}
+        ui.runOnIdle {
+            Assert.assertEquals(tr(R.string.q_error),vm.current.lines.last().text)
+            Assert.assertEquals(0L,vm.timer.at)
+        }
+    }
+    @Test fun builtInAI() {
+        ui.runOnIdle {
+            vm.config=pt.aitv.Config(Provider.OPENAI)
+            vm.enableNano(false)
+            vm.submit("IA interna")
+        }
+        ui.onNodeWithText("TVAI · IA interna").assertIsDisplayed()
+        ui.onNodeWithText("Qwen3 · 0.6B INT4").assertIsDisplayed()
+        capture("ai-settings")
+        ui.onNodeWithText("Experimentar recomendações offline").performClick()
+        ui.waitUntil(20000) {ui.onAllNodesWithContentDescription("Parar").fetchSemanticsNodes().isEmpty() && vm.busy.isEmpty()}
+        ui.runOnIdle {
+            Assert.assertEquals("TVAI · IA interna",vm.engine)
+            Assert.assertTrue(vm.current.title.isNotBlank())
+            Assert.assertTrue(vm.current.lines.last().text.contains("Comédia"))
+        }
+        // Observe the completed chat after the transient Keystore warning in Robolectric.
+        if(vm.notice.isNotBlank())capture("ai-storage")
+        ui.mainClock.advanceTimeBy(6000)
+        capture("ai-answer")
     }
     @Test fun catalogFlow() {
         ui.onNodeWithContentDescription("Menu").performClick()

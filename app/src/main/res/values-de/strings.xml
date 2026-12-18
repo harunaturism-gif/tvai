@@ -682,4 +682,21 @@
     <string name="clock_alarm">Ausschaltzeit wählen</string>
     <string name="native_engine">Nativ</string>
     <string name="local_engine">Lokal</string>
+    <string name="ai_title">"TVAI · Integrierte KI"</string>
+    <string name="ai_body">"Erkennt offline Stimmungen und Rückfragen zu Empfehlungen. Für freie Gespräche Qwen installieren oder Gemini Nano verwenden."</string>
+    <string name="q_body">"Optionaler Offlinechat auf der CPU. Über WLAN von Hugging Face herunterladen. 900 MB mit Cache einplanen. Fehler sind möglich."</string>
+    <string name="q_download">"Qwen herunterladen · 347 MB"</string>
+    <string name="q_use">"Qwen für Chats nutzen"</string>
+    <string name="q_remove">"Qwen und Cache löschen"</string>
+    <string name="q_space">"Zuerst 900 MB freigeben."</string>
+    <string name="q_failed">"Speichern oder Prüfen fehlgeschlagen. Erneut versuchen."</string>
+    <string name="q_lowram">"Zu wenig freier Speicher. Andere Apps schließen."</string>
+    <string name="q_error">"Qwen antwortet nicht. Lokale KI prüfen. Keine externe KI angefragt."</string>
+    <string name="q_unsupported">"Erfordert 64 Bit und mindestens 3 GB RAM."</string>
+    <string name="q_sample">"Offline-Tipps testen"</string>
+    <string name="q_example">"Etwas zum Lachen"</string>
+    <string name="q_chat">"Qwen fragen"</string>
+    <string name="q_question">"Wie entsteht Spannung im Film?"</string>
+    <string name="q_reason">"Passend zu deiner Anfrage"</string>
+    <string name="q_localonly">"Mit Qwen bleiben Chats lokal. Der Katalog kann das Internet nutzen."</string>
 </resources>

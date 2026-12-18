@@ -1,0 +1,3 @@
+A diferença entre uma série e um filme é que uma série é um conjunto de episódios que contam uma história, enquanto um filme é uma história maior, com uma narrativa mais complexa e uma trilha sonora.
+2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139  q.litertlm
+ea380f890fbccde165186445a00198ebb8d600b55fa9a116e39f123bc6916236  jvm.jar

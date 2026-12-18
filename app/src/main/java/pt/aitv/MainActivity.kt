@@ -177,7 +177,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 Home(vm,live)
             } else {
                 val list = rememberLazyListState()
-                LaunchedEffect(lines.lastOrNull(),keyboard,vm.partial) { list.scrollToItem(if(vm.partial.isEmpty()) lines.lastIndex else lines.size) }
+                // Keep the lazy interval count and its scroll target on the same Compose snapshot.
+                val partial=vm.partial
+                val last=lines.lastIndex + if(partial.isNotBlank()) 1 else 0
+                LaunchedEffect(lines.lastOrNull(),keyboard,partial) { list.scrollToItem(last) }
                 LazyColumn(Modifier.fillMaxSize(),list,contentPadding=PaddingValues(19.dp,22.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
                     items(lines) { line ->
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=if (line.user) Arrangement.End else Arrangement.Start) {
@@ -218,7 +221,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             }
                         }
                     }
-                    if (vm.partial.isNotBlank()) item { Text(markdown(vm.partial),lineHeight=25.sp) }
+                    if (partial.isNotBlank()) item { Text(markdown(partial),lineHeight=25.sp) }
                 }
             }
         }
